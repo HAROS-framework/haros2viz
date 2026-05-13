@@ -1,121 +1,81 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useMemo, useState } from 'react'
 import './App.css'
+import { MODEL } from './data/model'
+import type { LaunchAction, IssueSeverity } from './types'
+import TopBar from './components/TopBar'
+import TabBar from './components/TabBar'
+import LaunchTree from './components/LaunchTree/LaunchTree'
+import ActionDetail from './components/LaunchTree/ActionDetail'
+import IssuesPanel from './components/Issues/IssuesPanel'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activeTab, setActiveTab] = useState<'launch' | 'issues'>('launch')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [issueFilter, setIssueFilter] = useState<IssueSeverity | 'all'>('all')
+
+  const launchCount = useMemo(() => {
+    let count = 0
+    MODEL.launch_descriptions.forEach(desc => {
+      desc.launch_sequence.forEach(actionId => {
+        const action = desc.actions[actionId]
+        if (action && !action._skip_top_level) count += 1
+      })
+    })
+    return count
+  }, [])
+
+  const hasCriticalIssue = useMemo(
+    () => MODEL.issues.some(issue => issue.severity === 'critical'),
+    []
+  )
+
+  const selectedAction = useMemo<LaunchAction | null>(() => {
+    if (!selectedId) return null
+
+    for (const desc of MODEL.launch_descriptions) {
+      const action = desc.actions[selectedId]
+      if (action && !action._skip_top_level) return action
+
+      for (const node of Object.values(desc.actions)) {
+        if (node._children && node._children[selectedId]) {
+          return node._children[selectedId]
+        }
+      }
+    }
+
+    return null
+  }, [selectedId])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <TopBar meta={MODEL.meta} />
+      <TabBar
+        activeTab={activeTab}
+        launchCount={launchCount}
+        issueCount={MODEL.issues.length}
+        hasCriticalIssue={hasCriticalIssue}
+        onTabChange={setActiveTab}
+      />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <div className={`panel ${activeTab === 'launch' ? 'active' : ''}`} id="panel-launch">
+        <div className="launch-layout">
+          <div className="tree-pane">
+            <LaunchTree
+              launchDescriptions={MODEL.launch_descriptions}
+              selectedActionId={selectedId}
+              onSelectAction={setSelectedId}
+            />
+          </div>
+          <div className="detail-pane">
+            <ActionDetail action={selectedAction} onClose={() => setSelectedId(null)} />
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <div className={`panel ${activeTab === 'issues' ? 'active' : ''}`} id="panel-issues">
+        <IssuesPanel issues={MODEL.issues} filter={issueFilter} onFilterChange={setIssueFilter} />
+      </div>
+    </div>
   )
 }
 
