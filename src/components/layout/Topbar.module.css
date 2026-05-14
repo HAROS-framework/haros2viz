@@ -1,0 +1,22 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 var(--space-md);
+  background-color: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--font-size-sm);
+  gap: var(--space-md);
+}
+
+.brand {
+  font-weight: 600;
+  color: var(--text0);
+  flex-shrink: 0;
+}
+
+.info {
+  color: var(--text1);
+  flex-shrink: 0;
+}

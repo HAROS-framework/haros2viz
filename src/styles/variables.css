@@ -1,0 +1,112 @@
+/**
+ * Design system CSS custom properties (tokens)
+ * Extended from the prototype; used throughout the application
+ */
+
+:root {
+  /* Backgrounds */
+  --bg0: #0e1117; /* Page background */
+  --bg1: #161b24; /* Surface (cards, panels) */
+  --bg2: #1e2535; /* Hover state */
+  --bg3: #252d3d; /* Elevated surface */
+
+  /* Borders */
+  --border: #2a3347;
+  --border-hi: #3d4f6b;
+
+  /* Text */
+  --text0: #e4e9f2; /* Primary */
+  --text1: #9baabb; /* Secondary */
+  --text2: #5f7490; /* Tertiary / labels */
+
+  /* Accent */
+  --accent: #4f9cf0;
+  --accent-bg: rgba(79, 156, 240, 0.1);
+
+  /* Action type colours */
+  --color-node: #7ab8f5;
+  --bg-node: rgba(79, 156, 240, 0.12);
+  --color-include: #6dd9a0;
+  --bg-include: rgba(72, 187, 120, 0.12);
+  --color-group: #f6ad55;
+  --bg-group: rgba(246, 173, 85, 0.12);
+  --color-ns: #c4b5fd;
+  --bg-ns: rgba(167, 139, 250, 0.12);
+  --color-arg: #94a3b8;
+  --bg-arg: rgba(148, 163, 184, 0.1);
+  --color-param: #f472b6;
+  --bg-param: rgba(244, 114, 182, 0.1);
+
+  /* Severity colours */
+  --critical: #f87171;
+  --critical-bg: rgba(248, 113, 113, 0.1);
+  --error: #fb923c;
+  --error-bg: rgba(251, 146, 60, 0.1);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.1);
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.1);
+
+  /* Diff colours */
+  --diff-added: #34d399;
+  --diff-added-bg: rgba(52, 211, 153, 0.1);
+  --diff-removed: #f87171;
+  --diff-removed-bg: rgba(248, 113, 113, 0.1);
+  --diff-changed: #fbbf24;
+  --diff-changed-bg: rgba(251, 191, 36, 0.1);
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  /* Geometry */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Typography sizes */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+
+  /* Line heights */
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg0);
+  color: var(--text0);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+}
+
+body {
+  overflow: hidden;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
