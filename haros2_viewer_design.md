@@ -464,27 +464,21 @@ export interface Model {
   metamodel_version: string;
   project_name: string;
   extraction_timestamp: string;
-  layers: {
-    layer0: { workspaces: Workspace[] };
-    layer1: { node_implementations: NodeImplementation[] };
-    layer2: { launch_descriptions: LaunchDescription[] };
-    layer3: {
-      execution_configurations: ExecutionConfiguration[];
-    };
-    layer4: {
-      nodes: Node[];
-      publications: Publication[];
-      subscriptions: Subscription[];
-      timers: Timer[];
-      parameters: Parameter[];
-    };
-    layer5: { topics: Topic[] };
-    layer6: {
-      issues: Issue[];
-      metrics: Metric[];
-      verification_results: VerificationResult[];
-    };
+  workspaces: Workspace[];
+  node_implementations: NodeImplementation[];
+  launch_descriptions: LaunchDescription[];
+  execution_configurations: ExecutionConfiguration[];
+  runtime: {
+    nodes: Node[];
+    publications: Publication[];
+    subscriptions: Subscription[];
+    timers: Timer[];
+    parameters: Parameter[];
+    topics: Topic[];
   };
+  issues: Issue[];
+  metrics: Metric[];
+  verification_results: VerificationResult[];
 }
 ```
 
@@ -924,10 +918,10 @@ export function resolveConfiguration(
   model: Model
 ): ResolutionOutput {
   const allDescriptions = new Map(
-    model.layers.layer2.launch_descriptions.map(ld => [ld.id, ld])
+    model.launch_descriptions.map(ld => [ld.id, ld])
   );
   const allNodeImpls = new Map(
-    model.layers.layer1.node_implementations.map(ni => [
+    model.node_implementations.map(ni => [
       `${ni.package}/${ni.executable}`, ni
     ])
   );
@@ -997,7 +991,7 @@ The persistent chrome that wraps all views.
 └────────────────────────────────────────────────────────────┘
 ```
 
-**Topbar** shows: logo/brand, project name and ROS distro from `model.project_name` and `model.layers.layer0.workspaces[0].ros_distro`, extraction timestamp.
+**Topbar** shows: logo/brand, project name and ROS distro from `model.project_name` and `model.workspaces[0].ros_distro`, extraction timestamp.
 
 **TabBar** shows: three tabs with badge counts. The Issues badge is red when any `critical` issues exist. The Configurations badge shows the count of available configurations (JSON-loaded + user-saved).
 
@@ -1178,7 +1172,7 @@ This level reuses the launch tree components from the prototype. The only additi
 </select>
 ```
 
-`allConfigs` = configs from `model.layers.layer3.execution_configurations` + `userConfigs` from `configurationStore`.
+`allConfigs` = configs from `model.execution_configurations` + `userConfigs` from `configurationStore`.
 
 When `compareConfigId` is set, the graph switches to diff mode.
 
@@ -1860,7 +1854,7 @@ function renderWithModel() {
 describe('IssuesView', () => {
   it('shows all issues by default', () => {
     renderWithModel();
-    expect(screen.getAllByRole('row').length - 1).toBe(mockModel.layers.layer6.issues.length);
+    expect(screen.getAllByRole('row').length - 1).toBe(mockModel.issues.length);
   });
 
   it('filters to global issues only', async () => {
@@ -1869,7 +1863,7 @@ describe('IssuesView', () => {
 
     await user.selectOptions(screen.getByRole('combobox', { name: /scope/i }), 'global');
     
-    const globalCount = mockModel.layers.layer6.issues.filter(i => !i.execution_configuration_id).length;
+    const globalCount = mockModel.issues.filter(i => !i.execution_configuration_id).length;
     expect(screen.getAllByRole('row').length - 1).toBe(globalCount);
   });
 });

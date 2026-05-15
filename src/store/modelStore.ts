@@ -35,18 +35,41 @@ function validateModel(raw: unknown): Model {
     throw new Error('Missing or invalid extraction_timestamp');
   }
 
-  if (!obj.layers || typeof obj.layers !== 'object') {
-    throw new Error('Missing layers object');
+  const requiredKeys = [
+    'workspaces',
+    'node_implementations',
+    'launch_descriptions',
+    'execution_configurations',
+    'runtime',
+    'issues',
+    'metrics',
+    'verification_results',
+  ];
+
+  for (const key of requiredKeys) {
+    if (!(key in obj)) {
+      throw new Error(`Missing required top-level key: ${key}`);
+    }
   }
 
-  const layers = obj.layers as Record<string, unknown>;
+  if (!Array.isArray(obj.workspaces)) {
+    throw new Error('workspaces must be an array');
+  }
 
-  // Validate required layer keys
-  const requiredLayers = ['layer0', 'layer1', 'layer2', 'layer3', 'layer4', 'layer5', 'layer6'];
-  for (const layer of requiredLayers) {
-    if (!(layer in layers)) {
-      throw new Error(`Missing required layer: ${layer}`);
-    }
+  if (!Array.isArray(obj.node_implementations)) {
+    throw new Error('node_implementations must be an array');
+  }
+
+  if (!Array.isArray(obj.launch_descriptions)) {
+    throw new Error('launch_descriptions must be an array');
+  }
+
+  if (!Array.isArray(obj.execution_configurations)) {
+    throw new Error('execution_configurations must be an array');
+  }
+
+  if (!obj.runtime || typeof obj.runtime !== 'object') {
+    throw new Error('Missing or invalid runtime object');
   }
 
   return raw as Model;

@@ -14,25 +14,19 @@ export interface Model {
   metamodel_version: string;
   project_name: string;
   extraction_timestamp: string;
-  layers: {
-    layer0: { workspaces: Workspace[] };
-    layer1: { node_implementations: NodeImplementation[] };
-    layer2: { launch_descriptions: LaunchDescription[] };
-    layer3: {
-      execution_configurations: ExecutionConfiguration[];
-    };
-    layer4: {
-      nodes: Node[];
-      publications: Publication[];
-      subscriptions: Subscription[];
-      timers: Timer[];
-      parameters: Parameter[];
-    };
-    layer5: { topics: Topic[] };
-    layer6: {
-      issues: Issue[];
-      metrics: Metric[];
-      verification_results: VerificationResult[];
-    };
+  workspaces: Workspace[];
+  node_implementations: NodeImplementation[];
+  launch_descriptions: LaunchDescription[];
+  execution_configurations: ExecutionConfiguration[];
+  runtime: {
+    nodes: Node[];
+    publications: Publication[];
+    subscriptions: Subscription[];
+    timers: Timer[];
+    parameters: Parameter[];
+    topics: Topic[];
   };
+  issues: Issue[];
+  metrics: Metric[];
+  verification_results: VerificationResult[];
 }

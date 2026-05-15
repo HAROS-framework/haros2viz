@@ -22,14 +22,14 @@ export function TabBar() {
       id: 'configurations',
       label: 'Configurations',
       path: '/configurations',
-      badge: model ? model.layers.layer3.execution_configurations.length : 0,
+      badge: model ? model.execution_configurations.length : 0,
     },
     {
       id: 'issues',
       label: 'Issues',
       path: '/issues',
-      badge: model ? model.layers.layer6.issues.length : 0,
-      hasCritical: model ? model.layers.layer6.issues.some((i) => i.severity === 'critical') : false,
+      badge: model ? model.issues.length : 0,
+      hasCritical: model ? model.issues.some((i) => i.severity === 'critical') : false,
     },
   ];
 

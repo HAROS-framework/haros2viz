@@ -16,7 +16,7 @@ export function Topbar() {
     );
   }
 
-  const workspace = model.layers.layer0.workspaces[0];
+  const workspace = model.workspaces[0];
   const rosDist = workspace?.ros_distro || 'unknown';
   const extractDate = new Date(model.extraction_timestamp).toLocaleDateString();
 
