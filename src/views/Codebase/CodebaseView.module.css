@@ -1,0 +1,31 @@
+.codebaseContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem;
+}
+
+.breadcrumbSection {
+  flex-shrink: 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.contentSection {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text2);
+  font-size: 1rem;
+}
+
+.placeholder p {
+  margin: 0;
+}

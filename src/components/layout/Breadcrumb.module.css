@@ -1,0 +1,32 @@
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text1);
+  padding: 1rem 0;
+}
+
+.item {
+  color: var(--text0);
+}
+
+.clickable {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+  text-decoration: none;
+  display: inline;
+}
+
+.clickable:hover {
+  color: #6fa3d4;
+  text-decoration: underline;
+}
+
+.separator {
+  color: var(--text2);
+}
