@@ -6,6 +6,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import type { Issue } from '../../types/layer6';
+import SeverityTag from '../SeverityTag';
 import IssueCard from './IssueCard';
 
 const columnHelper = createColumnHelper<Issue>();
@@ -38,7 +39,7 @@ export default function IssuesTable({ issues, expandedIssueIds, onToggleExpand }
     columnHelper.accessor('severity', {
       header: 'Severity',
       cell: ({ getValue }) => (
-        <span className={`sev-tag st-${getValue()}`}>{getValue()}</span>
+        <SeverityTag severity={getValue()} />
       ),
     }),
     columnHelper.accessor('category', {

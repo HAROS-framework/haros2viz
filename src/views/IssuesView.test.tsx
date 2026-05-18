@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { IssuesView } from './IssuesView';
 import { useModelStore } from '../store/modelStore';
@@ -60,7 +61,8 @@ describe('IssuesView', () => {
     });
   });
 
-  it('renders issue summary and all available issues', () => {
+  it('renders issue summary and all available issues', async () => {
+    const user = userEvent.setup();
     render(<IssuesView />);
 
     const countElements = screen.getAllByText('2', { selector: '.sum-stat strong' });
@@ -73,7 +75,12 @@ describe('IssuesView', () => {
 
     expect(totalElement).toBeDefined();
     expect(visibleElement).toBeDefined();
-    expect(screen.getByText('critical', { selector: '.sev-tag' })).toBeInTheDocument();
+    expect(screen.getByText('CRITICAL')).toBeInTheDocument();
+    
+    // Expand the first issue to see its details
+    const issueRow = screen.getAllByRole('button', { name: /collapse|expand/i })[0];
+    await user.click(issueRow);
+    
     expect(screen.getByText('communication', { selector: '.cat-tag' })).toBeInTheDocument();
     expect(screen.getByText('Node name should be snake_case')).toBeInTheDocument();
   });

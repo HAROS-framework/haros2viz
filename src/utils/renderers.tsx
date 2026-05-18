@@ -49,7 +49,7 @@ export function renderSubst(value: LaunchSubstitution | undefined | null, asText
   return JSON.stringify(value)
 }
 
-export function substIsLiteral(value: Substitution | undefined | null): value is { type: 'literal'; value: string | number | boolean } {
+export function substIsLiteral(value: LaunchSubstitution | undefined | null): value is { type: 'literal'; value: string | number | boolean } {
   return !!value && typeof value === 'object' && value.type === 'literal'
 }
 
@@ -96,7 +96,7 @@ export function treeLabel(action: LaunchAction): ReactNode {
     return <>{(action as any).name} = {renderSubst((action as any).value, true)}</>
   }
 
-  return action.id
+  return (action as any).id
 }
 
 export function condBadge(conds?: IRExpression[]): ReactNode {

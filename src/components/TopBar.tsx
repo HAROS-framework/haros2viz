@@ -5,6 +5,8 @@ type Props = {
 }
 
 export default function TopBar({ model }: Props) {
+  const rosDistro = model.workspaces[0]?.ros_distro ?? 'unknown'
+  
   return (
     <div className="topbar">
       <div className="topbar-brand">
@@ -14,7 +16,7 @@ export default function TopBar({ model }: Props) {
         </span>
       </div>
       <span className="topbar-meta">
-        {model.project_name} · {model.ros_distro} · {model.extraction_timestamp}
+        {model.project_name} · {rosDistro} · {model.extraction_timestamp}
       </span>
     </div>
   )

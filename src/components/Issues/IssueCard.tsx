@@ -1,14 +1,10 @@
 import type { Issue } from '../../types/layer6'
 import type { ElementRef } from '../../types/common'
+import SeverityTag from '../SeverityTag'
+import EntityChip from '../EntityChip'
 
 function renderEntityChip(entity: ElementRef) {
-  const idShort = entity.id.length > 28 ? '…' + entity.id.slice(-24) : entity.id
-  return (
-    <span className="entity-chip" key={entity.id}>
-      <span className="entity-chip-type">{entity.type}:</span>
-      {idShort}
-    </span>
-  )
+  return <EntityChip key={entity.id} ref={entity} />
 }
 
 type Props = {
@@ -21,7 +17,7 @@ export default function IssueCard({ issue }: Props) {
   return (
     <div className={`issue-card sev-${issue.severity}`}>
       <div className="issue-header">
-        <span className={`sev-tag st-${issue.severity}`}>{issue.severity}</span>
+        <SeverityTag severity={issue.severity} />
         <span className="cat-tag">{issue.category}</span>
         {issue.execution_configuration_id ? <span className="config-tag">{issue.execution_configuration_id}</span> : null}
       </div>
