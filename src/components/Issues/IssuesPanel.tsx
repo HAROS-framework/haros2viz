@@ -1,4 +1,4 @@
-import type { Issue, IssueSeverity } from '../../types'
+import type { Issue, IssueSeverity } from '../../types/layer6'
 import IssueCard from './IssueCard'
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
 
 const filterOptions: Array<{ value: IssueSeverity | 'all'; label: string; color: string }> = [
   { value: 'all', label: 'All', color: '' },
-  { value: 'critical', label: 'Critical', color: 'var(--crit)' },
+  { value: 'critical', label: 'Critical', color: 'var(--critical)' },
   { value: 'error', label: 'Error', color: 'var(--error)' },
   { value: 'warning', label: 'Warning', color: 'var(--warn)' },
   { value: 'info', label: 'Info', color: 'var(--info)' }
@@ -21,7 +21,7 @@ const counts = (issues: Issue[]) => {
       acc[issue.severity] = (acc[issue.severity] || 0) + 1
       return acc
     },
-    { critical: 0, error: 0, warning: 0, info: 0 }
+    { critical: 0, error: 0, warning: 0, info: 0, style: 0 } as Record<IssueSeverity, number>
   )
 }
 
@@ -45,7 +45,7 @@ export default function IssuesPanel({ issues, filter, onFilterChange }: Props) {
         ))}
       </div>
       <div className="issues-summary-bar" id="issues-summary">
-        {(['critical', 'error', 'warning', 'info'] as IssueSeverity[])
+        {(['critical', 'error', 'warning', 'info', 'style'] as IssueSeverity[])
           .filter(sev => severityCounts[sev] > 0)
           .map(sev => (
             <span key={sev} className="sum-stat">

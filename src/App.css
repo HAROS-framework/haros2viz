@@ -153,7 +153,7 @@
 }
 
 .conf-low {
-  background: var(--crit);
+  background: var(--critical);
 }
 
 .detail-pane {
@@ -304,20 +304,140 @@
 }
 
 .issues-layout {
+  display: flex;
   flex-direction: column;
   flex: 1;
   overflow: hidden;
 }
 
-.issues-toolbar {
+.issues-empty-state {
   display: flex;
   align-items: center;
-  gap: 0;
-  padding: 0 16px;
-  height: 42px;
-  flex-shrink: 0;
+  justify-content: center;
+  flex: 1;
+  padding: 48px 24px;
+  color: var(--text2);
+  background: var(--bg0);
+  font-size: 13px;
+}
+
+.issues-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
   background: var(--bg1);
   border-bottom: 1px solid var(--border);
+}
+
+.issues-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.issues-filter label {
+  font-size: 11px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.issues-filter select {
+  min-width: 180px;
+  background: var(--bg0);
+  color: var(--text0);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  outline: none;
+}
+
+.issues-filter select:focus {
+  border-color: var(--accent);
+}
+
+.issues-summary-bar {
+  display: flex;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sum-stat {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.sum-stat strong {
+  color: var(--text0);
+  font-weight: 600;
+}
+
+.issues-table-wrapper {
+  flex: 1;
+  overflow: auto;
+  background: var(--bg0);
+  padding: 16px;
+}
+
+.issues-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.issues-table th,
+.issues-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  font-size: 13px;
+  color: var(--text1);
+}
+
+.issues-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  font-weight: 700;
+}
+
+.issue-row {
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.issue-row:hover {
+  background: var(--bg2);
+}
+
+.issue-detail-row td {
+  padding: 0;
+  border: none;
+}
+
+.expand-toggle {
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.expand-toggle.open {
+  transform: rotate(90deg);
 }
 
 .sev-filter-btn {
@@ -407,7 +527,7 @@
 }
 
 .issue-card.sev-critical {
-  border-left-color: var(--crit);
+  border-left-color: var(--critical);
 }
 
 .issue-card.sev-error {
@@ -440,8 +560,8 @@
 }
 
 .st-critical {
-  background: var(--crit-bg);
-  color: var(--crit);
+  background: var(--critical-bg);
+  color: var(--critical);
 }
 
 .st-error {

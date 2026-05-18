@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import type { LaunchAction, Substitution, IRExpression } from '../types'
+import type { LaunchAction, LaunchSubstitution } from '../types/layer2'
+import type { IRExpression } from '../types/common'
 
 export function renderIR(expr: IRExpression): string {
   if (!Array.isArray(expr)) {
@@ -19,7 +20,7 @@ export function renderIR(expr: IRExpression): string {
   return JSON.stringify(expr)
 }
 
-export function renderSubst(value: Substitution | undefined | null, asText = false): ReactNode {
+export function renderSubst(value: LaunchSubstitution | undefined | null, asText = false): ReactNode {
   if (value === undefined || value === null) return ''
   if (typeof value !== 'object') return String(value)
 

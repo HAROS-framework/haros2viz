@@ -1,8 +1,11 @@
-import type { LaunchAction } from '../../types'
+import type { GroupAction, LaunchAction, PushNamespaceAction } from '../../types/layer2'
 import { confDot, condBadge, treeLabel, typeInfo } from '../../utils/renderers'
+
+type ExpandableAction = GroupAction | PushNamespaceAction
 
 type Props = {
   action: LaunchAction
+  actions: Record<string, LaunchAction>
   depth: number
   selectedActionId: string | null
   isOpen: boolean
@@ -11,16 +14,16 @@ type Props = {
   isActionOpen: (id: string) => boolean
 }
 
-const hasChildren = (action: LaunchAction) => {
+const hasChildren = (action: LaunchAction): action is ExpandableAction => {
   return (
     (action.action_type === 'group' || action.action_type === 'push_namespace') &&
-    !!action.children?.length &&
-    !!action._children
+    !!action.children?.length
   )
 }
 
 export default function LaunchActionNode({
   action,
+  actions,
   depth,
   selectedActionId,
   isOpen,
@@ -57,12 +60,13 @@ export default function LaunchActionNode({
       </div>
       {isExpandable && isOpen && (
         <div id={`ch-${action.id}`}>
-          {action.children?.map(childId => {
-            const child = action._children?.[childId]
+          {action.children.map(childId => {
+            const child = actions[childId]
             return child ? (
               <LaunchActionNode
                 key={child.id}
                 action={child}
+                actions={actions}
                 depth={depth + 1}
                 selectedActionId={selectedActionId}
                 isOpen={isActionOpen(child.id)}

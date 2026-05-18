@@ -1,6 +1,7 @@
-import type { Issue, AffectedEntity } from '../../types'
+import type { Issue } from '../../types/layer6'
+import type { ElementRef } from '../../types/common'
 
-function renderEntityChip(entity: AffectedEntity) {
+function renderEntityChip(entity: ElementRef) {
   const idShort = entity.id.length > 28 ? '…' + entity.id.slice(-24) : entity.id
   return (
     <span className="entity-chip" key={entity.id}>
@@ -26,6 +27,16 @@ export default function IssueCard({ issue }: Props) {
       </div>
       <div className="issue-desc">{issue.description}</div>
       {issue.affected_entities.length ? <div className="entity-row">{issue.affected_entities.map(renderEntityChip)}</div> : null}
+      {issue.metadata && Object.keys(issue.metadata).length > 0 ? (
+        <div className="issue-metadata">
+          {Object.entries(issue.metadata).map(([key, value]) => (
+            <div className="metadata-entry" key={key}>
+              <span className="metadata-key">{key}</span>
+              <span className="metadata-value">{typeof value === 'string' ? value : JSON.stringify(value)}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <div className="issue-footer">
         {locStr ? (
           <span className="issue-footer-item">
@@ -36,6 +47,10 @@ export default function IssueCard({ issue }: Props) {
         <span className="issue-footer-item">
           <span className="lbl">tool</span>
           {issue.analysis_tool}
+        </span>
+        <span className="issue-footer-item">
+          <span className="lbl">when</span>
+          {new Date(issue.analysis_timestamp).toLocaleString()}
         </span>
       </div>
     </div>

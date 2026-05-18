@@ -1,10 +1,10 @@
-import type { ModelMeta } from '../types'
+import type { Model } from '../types/model'
 
 type Props = {
-  meta: ModelMeta
+  model: Model
 }
 
-export default function TopBar({ meta }: Props) {
+export default function TopBar({ model }: Props) {
   return (
     <div className="topbar">
       <div className="topbar-brand">
@@ -14,7 +14,7 @@ export default function TopBar({ meta }: Props) {
         </span>
       </div>
       <span className="topbar-meta">
-        {meta.project} · {meta.ros_distro} · {meta.extracted}
+        {model.project_name} · {model.ros_distro} · {model.extraction_timestamp}
       </span>
     </div>
   )

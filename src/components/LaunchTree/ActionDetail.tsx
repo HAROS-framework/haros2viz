@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { LaunchAction } from '../../types'
+import type { LaunchAction } from '../../types/layer2'
 import { confDot, renderIR, renderSubst, substIsLiteral, typeInfo } from '../../utils/renderers'
 
 const TYPE_COLORS: Record<string, string> = {
