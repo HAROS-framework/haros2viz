@@ -4,11 +4,16 @@
 
 import { useMemo } from 'react';
 import { useModel } from '../../hooks/useModel';
-import { getFirstWorkspace } from '../../utils/packageHelpers';
+import { useUIStore } from '../../store/uiStore';
+import {
+  getFirstWorkspace,
+  findPackageById,
+} from '../../utils/packageHelpers';
 import styles from './PackageDepsModal.module.css';
 
 export function PackageDepsModal() {
   const model = useModel();
+  const { activeModal } = useUIStore();
 
   if (!model) {
     return <div className={styles.empty}>No model loaded.</div>;
@@ -35,13 +40,27 @@ export function PackageDepsModal() {
     return map;
   }, [workspace]);
 
+  const selectedPackage =
+    activeModal?.type === 'package-deps' && activeModal.packageId
+      ? findPackageById(model, activeModal.packageId)
+      : undefined;
+
+  const title = selectedPackage
+    ? `Package Dependencies — ${selectedPackage.name}`
+    : 'Package Dependencies';
+
   return (
     <div className={styles.container}>
-      <div className={styles.title}>Package Dependencies</div>
+      <div className={styles.title}>{title}</div>
       <div className={styles.info}>
         <p>
           Phase 2 shows available packages. Full dependency resolution requires parsing build files.
         </p>
+        {selectedPackage ? (
+          <p>
+            Viewing dependencies for <strong>{selectedPackage.name}</strong>.
+          </p>
+        ) : null}
       </div>
       <div className={styles.packageList}>
         {workspace.packages.map((pkg) => {

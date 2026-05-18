@@ -5,13 +5,12 @@
 import { useMemo } from 'react';
 import { useModel } from '../../hooks/useModel';
 import { useUIStore } from '../../store/uiStore';
-import { SeverityTag } from '../SeverityTag';
+import SeverityTag from '../../components/SeverityTag';
 import {
   getNodeImplementationsForPackage,
   getLaunchDescriptionsForPackage,
   getIssuesForPackage,
   findPackageById,
-  getFirstWorkspace,
 } from '../../utils/packageHelpers';
 import styles from './PackageDetail.module.css';
 

@@ -4,7 +4,7 @@
 
 import { useModel } from '../../hooks/useModel';
 import { useUIStore } from '../../store/uiStore';
-import { SeverityTag } from '../SeverityTag';
+import SeverityTag from '../../components/SeverityTag';
 import {
   countNodeImplementationsForPackage,
   countLaunchDescriptionsForPackage,
@@ -41,7 +41,7 @@ export function WorkspaceLevel() {
   };
 
   const handleDepGraphClick = () => {
-    openModal({ type: 'package-deps', packageId: '' });
+    openModal({ type: 'package-deps', packageId: workspace.packages[0]?.id ?? '' });
   };
 
   return (
