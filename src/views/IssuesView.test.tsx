@@ -34,10 +34,6 @@ const mockModel: Model = {
       analysis_timestamp: '2026-05-15T12:01:00Z',
       execution_configuration_id: 'config_production',
       metadata: { publisher_type: 'sensor_msgs/msg/Imu' },
-      provenance: {
-        extraction_method: 'static_analysis',
-        confidence: 1,
-      },
     },
     {
       id: 'issue_002',
@@ -50,10 +46,6 @@ const mockModel: Model = {
       analysis_timestamp: '2026-05-15T12:02:00Z',
       execution_configuration_id: null,
       metadata: {},
-      provenance: {
-        extraction_method: 'static_analysis',
-        confidence: 1,
-      },
     },
   ],
   metrics: [],
