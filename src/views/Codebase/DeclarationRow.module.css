@@ -1,0 +1,44 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.primary {
+  font-family: var(--font-mono);
+  color: var(--text0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.secondary {
+  font-family: var(--font-mono);
+  color: var(--text2);
+  font-size: 0.85rem;
+}
+
+.conds {
+  margin-top: 0.25rem;
+}
+
+.meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}

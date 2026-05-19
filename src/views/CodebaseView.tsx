@@ -10,6 +10,7 @@ import { Modal } from '../components/layout/Modal';
 import { WorkspaceLevel } from './Codebase/WorkspaceLevel';
 import { PackageDetail } from './Codebase/PackageDetail';
 import LaunchTreeView from './Codebase/LaunchTreeView';
+import NodeImplView from './Codebase/NodeImplView';
 import { PackageDepsModal } from './Codebase/PackageDepsModal';
 import styles from './Codebase/CodebaseView.module.css';
 
@@ -38,11 +39,7 @@ export function CodebaseView() {
     }
 
     if (codebaseLevel.type === 'nodeImpl') {
-      return (
-        <div className={styles.placeholder}>
-          <p>Node implementation view — Phase 4</p>
-        </div>
-      );
+      return <NodeImplView />;
     }
 
     return <WorkspaceLevel />;

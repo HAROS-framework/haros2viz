@@ -1,0 +1,34 @@
+.root {
+  padding: 1rem;
+}
+
+.breadcrumb {
+  margin-bottom: 0.5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--text2);
+  font-size: 0.9rem;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.root:empty {
+  color: var(--text2);
+}
