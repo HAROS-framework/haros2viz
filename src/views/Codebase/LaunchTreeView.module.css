@@ -1,0 +1,12 @@
+.layout { display:flex; flex-direction:column; height:100%; background-color:var(--bg0) }
+.header { display:flex; align-items:center; justify-content:space-between; padding:var(--space-md); border-bottom:1px solid var(--border); flex-shrink:0 }
+.title { font-family:var(--font-mono); color:var(--text0); font-size:var(--font-size-md); font-weight:600 }
+.content { display:flex; flex:1; min-height:0; overflow:hidden }
+.treePane { flex:0 1 50%; overflow-y:auto; overflow-x:hidden; padding:var(--space-sm); border-right:1px solid var(--border); background-color:var(--bg0) }
+.detailPane { flex:1; overflow-y:auto; background-color:var(--bg1); border-left:1px solid var(--border); }
+.empty { color:var(--text2); padding:var(--space-md); text-align:center; font-size:var(--font-size-sm) }
+.errorState  { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:var(--space-sm); color:var(--text1); }
+.errorTitle  { color:var(--error); font-weight:600; }
+.errorDetail { font-family:var(--font-mono); font-size:var(--font-size-sm); color:var(--text2); }
+.errorReset  { background:var(--bg2); border:1px solid var(--border); color:var(--text0); padding:var(--space-xs) var(--space-md); border-radius:var(--radius-sm); cursor:pointer; }
+.errorReset:hover { background:var(--bg3); }

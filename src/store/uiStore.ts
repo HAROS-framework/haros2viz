@@ -36,6 +36,9 @@ interface UIState {
   // Issues filters
   issueFilters: IssueFilters;
   setIssueFilters: (filters: Partial<IssueFilters>) => void;
+  // Launch tree selection
+  selectedActionId: string | null;
+  selectAction: (id: string | null) => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -60,4 +63,6 @@ export const useUIStore = create<UIState>((set) => ({
       },
     }));
   },
+  selectedActionId: null,
+  selectAction: (id) => set({ selectedActionId: id }),
 }));

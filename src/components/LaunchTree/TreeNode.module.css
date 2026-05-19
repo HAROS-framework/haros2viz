@@ -1,0 +1,6 @@
+.node { display:flex; flex-direction:column }
+.children { margin-left:var(--space-xs); border-left:1px solid var(--border); }
+.toggle { background:transparent; border:none; color:var(--text2); cursor:pointer; padding:0; width:16px; height:16px; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-sm); transition:color 0.15s ease-out }
+.toggle:hover { color:var(--text1); background-color:var(--bg2) }
+.leaf { display:inline-block; width:16px }
+.detail { margin-left:var(--space-md) }

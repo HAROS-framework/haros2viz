@@ -62,7 +62,7 @@
   "launch_descriptions": [
     {
       "id": "launch_1",
-      "launch_file_id": "launch_file_1",
+      "launch_file_id": "example_pkg/launch_file_1.py",
       "format": "python",
       "actions": {
         "la:file_sens:b1c2d3e4#0": {

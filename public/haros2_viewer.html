@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAROS2 — Model Viewer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg0: #0e1117;
+    --bg1: #161b24;
+    --bg2: #1e2535;
+    --bg3: #252d3d;
+    --border: #2a3347;
+    --border-hi: #3d4f6b;
+    --text0: #e4e9f2;
+    --text1: #9baabb;
+    --text2: #5f7490;
+    --accent: #4f9cf0;
+    --accent-bg: rgba(79,156,240,0.1);
+    --node-bg: rgba(79,156,240,0.12);
+    --node-fg: #7ab8f5;
+    --include-bg: rgba(72,187,120,0.12);
+    --include-fg: #6dd9a0;
+    --group-bg: rgba(246,173,85,0.12);
+    --group-fg: #f6ad55;
+    --ns-bg: rgba(167,139,250,0.12);
+    --ns-fg: #c4b5fd;
+    --arg-bg: rgba(148,163,184,0.1);
+    --arg-fg: #94a3b8;
+    --param-bg: rgba(244,114,182,0.1);
+    --param-fg: #f472b6;
+    --crit: #f87171;
+    --crit-bg: rgba(248,113,113,0.1);
+    --error: #fb923c;
+    --error-bg: rgba(251,146,60,0.1);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251,191,36,0.1);
+    --info: #60a5fa;
+    --info-bg: rgba(96,165,250,0.1);
+    --success: #34d399;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html, body { height: 100%; background: var(--bg0); color: var(--text0); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+
+  /* ── LAYOUT ─────────────────────────────────────────── */
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; height: 44px;
+    background: var(--bg1); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; }
+  .topbar-logo {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--accent-bg); border: 1px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .topbar-name { font-family: var(--mono); font-size: 13px; color: var(--text0); }
+  .topbar-name span { color: var(--text2); }
+  .topbar-meta { font-size: 11px; color: var(--text2); font-family: var(--mono); }
+
+  /* ── TABS ───────────────────────────────────────────── */
+  .tabs {
+    display: flex; align-items: flex-end;
+    padding: 0 20px; gap: 0;
+    background: var(--bg1); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tab {
+    font-size: 12px; padding: 9px 16px 8px; cursor: pointer;
+    border-bottom: 2px solid transparent; color: var(--text2);
+    transition: color 0.15s; letter-spacing: 0.01em;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { color: var(--text1); }
+  .tab.active { color: var(--text0); border-bottom-color: var(--accent); }
+  .tab-count {
+    font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
+    background: var(--bg3); color: var(--text2);
+  }
+  .tab.active .tab-count { background: var(--accent-bg); color: var(--accent); }
+  .tab-count.has-critical { background: var(--crit-bg); color: var(--crit); }
+
+  /* ── PANELS ─────────────────────────────────────────── */
+  .panel { display: none; flex: 1; overflow: hidden; }
+  .panel.active { display: flex; }
+
+  /* ── LAUNCH TAB ─────────────────────────────────────── */
+  .launch-layout { display: flex; flex: 1; overflow: hidden; }
+
+  .tree-pane {
+    flex: 1; overflow-y: auto; padding: 12px 0;
+    background: var(--bg0);
+  }
+  .tree-pane::-webkit-scrollbar { width: 6px; }
+  .tree-pane::-webkit-scrollbar-track { background: transparent; }
+  .tree-pane::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .launch-section-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 16px 6px; margin-top: 8px;
+  }
+  .launch-file-name { font-family: var(--mono); font-size: 11px; color: var(--text1); }
+  .launch-format-badge {
+    font-size: 9px; font-family: var(--mono); padding: 1px 6px; border-radius: 3px;
+    background: var(--bg3); color: var(--text2); border: 1px solid var(--border); text-transform: uppercase;
+  }
+  .launch-section-line { height: 1px; background: var(--border); margin: 2px 16px 6px; }
+
+  /* ── TREE NODES ─────────────────────────────────────── */
+  .tree-node { }
+  .tree-row {
+    display: flex; align-items: center; padding: 3px 16px 3px 0;
+    cursor: pointer; transition: background 0.1s;
+    border-left: 2px solid transparent;
+  }
+  .tree-row:hover { background: var(--bg2); }
+  .tree-row.selected { background: var(--accent-bg); border-left-color: var(--accent); }
+  .tree-indent { flex-shrink: 0; }
+  .tree-toggle {
+    width: 16px; height: 16px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2); font-size: 9px; transition: transform 0.15s;
+  }
+  .tree-toggle.open { transform: rotate(90deg); }
+  .action-chip {
+    width: 22px; height: 18px; flex-shrink: 0; margin-right: 7px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 3px; font-family: var(--mono); font-size: 9px; font-weight: 700;
+    letter-spacing: 0; flex-shrink: 0;
+  }
+  .chip-node    { background: var(--node-bg);    color: var(--node-fg); }
+  .chip-include { background: var(--include-bg); color: var(--include-fg); }
+  .chip-group   { background: var(--group-bg);   color: var(--group-fg); }
+  .chip-ns      { background: var(--ns-bg);      color: var(--ns-fg); }
+  .chip-arg     { background: var(--arg-bg);     color: var(--arg-fg); }
+  .chip-param   { background: var(--param-bg);   color: var(--param-fg); }
+
+  .tree-label {
+    font-size: 12px; color: var(--text0); flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-family: var(--mono);
+  }
+  .tree-label .dim { color: var(--text2); font-weight: 400; }
+  .tree-label .subst { color: var(--ns-fg); font-size: 11px; }
+
+  .cond-badge {
+    font-size: 10px; font-family: var(--mono); color: var(--warn);
+    background: var(--warn-bg); border-radius: 3px; padding: 1px 6px;
+    margin-left: 8px; flex-shrink: 0; white-space: nowrap; max-width: 180px;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .conf-pip {
+    width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin-left: 8px;
+  }
+  .conf-high { background: var(--success); }
+  .conf-med  { background: var(--warn); }
+  .conf-low  { background: var(--crit); }
+
+  /* ── DETAIL PANE ────────────────────────────────────── */
+  .detail-pane {
+    width: 290px; flex-shrink: 0;
+    border-left: 1px solid var(--border);
+    background: var(--bg1); overflow-y: auto; display: flex; flex-direction: column;
+  }
+  .detail-pane::-webkit-scrollbar { width: 5px; }
+  .detail-pane::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .detail-empty {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .detail-empty-inner { color: var(--text2); font-size: 12px; line-height: 1.8; }
+  .detail-empty-icon {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px dashed var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px; color: var(--border-hi); font-size: 16px;
+  }
+
+  .detail-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 12px 14px 10px; border-bottom: 1px solid var(--border);
+  }
+  .detail-type-badge {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .detail-id {
+    font-family: var(--mono); font-size: 10px; color: var(--text2);
+    margin-top: 4px; word-break: break-all; line-height: 1.5;
+  }
+  .detail-close {
+    color: var(--text2); cursor: pointer; font-size: 14px; padding: 2px 4px;
+    flex-shrink: 0; line-height: 1; margin-left: 8px; margin-top: 1px;
+  }
+  .detail-close:hover { color: var(--text0); }
+
+  .detail-section { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .detail-section-title {
+    font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--text2); margin-bottom: 8px;
+  }
+  .detail-field { margin-bottom: 7px; }
+  .detail-field:last-child { margin-bottom: 0; }
+  .detail-key { font-size: 10px; color: var(--text2); margin-bottom: 2px; }
+  .detail-val { font-family: var(--mono); font-size: 11px; color: var(--text0); word-break: break-all; line-height: 1.5; }
+  .detail-val.sans { font-family: var(--sans); }
+  .detail-val.subst-val { color: var(--ns-fg); }
+  .detail-val.dim { color: var(--text2); font-style: italic; font-family: var(--sans); font-size: 11px; }
+
+  .ir-expr {
+    font-family: var(--mono); font-size: 11px; color: var(--warn);
+    background: var(--warn-bg); border-radius: 4px; padding: 6px 8px;
+    line-height: 1.6; word-break: break-all; margin-bottom: 4px;
+  }
+  .ir-expr:last-child { margin-bottom: 0; }
+
+  /* ── ISSUES TAB ─────────────────────────────────────── */
+  .issues-layout { flex-direction: column; flex: 1; overflow: hidden; }
+
+  .issues-toolbar {
+    display: flex; align-items: center; gap: 0;
+    padding: 0 16px; height: 42px; flex-shrink: 0;
+    background: var(--bg1); border-bottom: 1px solid var(--border);
+  }
+  .sev-filter-btn {
+    font-size: 11px; padding: 5px 12px; cursor: pointer;
+    border-right: 1px solid var(--border); border-top: none; border-left: none; border-bottom: none;
+    background: transparent; color: var(--text2); transition: all 0.1s; font-family: var(--sans);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sev-filter-btn:first-child { border-left: 1px solid var(--border); }
+  .sev-filter-btn:hover { background: var(--bg2); color: var(--text1); }
+  .sev-filter-btn.active { background: var(--bg2); color: var(--text0); }
+  .sev-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .issues-summary-bar {
+    display: flex; gap: 16px; padding: 7px 16px;
+    background: var(--bg1); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sum-stat { font-size: 11px; color: var(--text2); }
+  .sum-stat strong { color: var(--text0); font-weight: 600; }
+
+  .issues-scroll { flex: 1; overflow-y: auto; padding: 12px 16px; background: var(--bg0); }
+  .issues-scroll::-webkit-scrollbar { width: 6px; }
+  .issues-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .issue-card {
+    border: 1px solid var(--border); border-radius: 6px; padding: 11px 13px;
+    margin-bottom: 8px; background: var(--bg1); border-left-width: 3px;
+    transition: border-color 0.1s;
+  }
+  .issue-card:hover { border-color: var(--border-hi); }
+  .issue-card.sev-critical { border-left-color: var(--crit); }
+  .issue-card.sev-error    { border-left-color: var(--error); }
+  .issue-card.sev-warning  { border-left-color: var(--warn); }
+  .issue-card.sev-info     { border-left-color: var(--info); }
+
+  .issue-header { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; flex-wrap: wrap; }
+  .sev-tag {
+    font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 2px 7px; border-radius: 3px;
+  }
+  .st-critical { background: var(--crit-bg); color: var(--crit); }
+  .st-error    { background: var(--error-bg); color: var(--error); }
+  .st-warning  { background: var(--warn-bg); color: var(--warn); }
+  .st-info     { background: var(--info-bg); color: var(--info); }
+  .cat-tag {
+    font-size: 10px; color: var(--text2); background: var(--bg3);
+    padding: 1px 7px; border-radius: 3px; border: 1px solid var(--border);
+  }
+  .config-tag {
+    font-size: 10px; color: var(--accent); background: var(--accent-bg);
+    padding: 1px 7px; border-radius: 3px; font-family: var(--mono);
+  }
+
+  .issue-desc { font-size: 13px; color: var(--text0); line-height: 1.55; margin-bottom: 8px; }
+
+  .entity-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 7px; }
+  .entity-chip {
+    font-size: 10px; font-family: var(--mono); padding: 2px 7px; border-radius: 3px;
+    background: var(--bg3); color: var(--text1); border: 1px solid var(--border);
+  }
+  .entity-chip-type { color: var(--text2); }
+
+  .issue-footer { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .issue-footer-item {
+    font-size: 10px; color: var(--text2); font-family: var(--mono);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .issue-footer-item .lbl { color: var(--text2); font-family: var(--sans); }
+
+  .empty-state {
+    text-align: center; padding: 64px 24px; color: var(--text2); font-size: 13px; line-height: 2;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">H2</div>
+      <span class="topbar-name">haros2 <span>/ model viewer</span></span>
+    </div>
+    <span class="topbar-meta">my_robot_system &nbsp;·&nbsp; iron &nbsp;·&nbsp; 2025-12-08T14:30:00Z</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" id="tab-launch" onclick="switchTab('launch')">
+      Launch tree <span class="tab-count" id="cnt-launch">—</span>
+    </div>
+    <div class="tab" id="tab-issues" onclick="switchTab('issues')">
+      Issues <span class="tab-count has-critical" id="cnt-issues">—</span>
+    </div>
+  </div>
+
+  <!-- LAUNCH PANEL -->
+  <div class="panel active" id="panel-launch">
+    <div class="launch-layout">
+      <div class="tree-pane" id="tree-pane"></div>
+      <div class="detail-pane" id="detail-pane">
+        <div class="detail-empty">
+          <div class="detail-empty-inner">
+            <div class="detail-empty-icon">&#9656;</div>
+            Select any action<br>to inspect its details
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ISSUES PANEL -->
+  <div class="panel" id="panel-issues">
+    <div class="issues-layout" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+      <div class="issues-toolbar">
+        <button class="sev-filter-btn active" id="f-all" onclick="filterIssues('all',this)">All</button>
+        <button class="sev-filter-btn" id="f-critical" onclick="filterIssues('critical',this)"><span class="sev-dot" style="background:var(--crit)"></span>Critical</button>
+        <button class="sev-filter-btn" id="f-error" onclick="filterIssues('error',this)"><span class="sev-dot" style="background:var(--error)"></span>Error</button>
+        <button class="sev-filter-btn" id="f-warning" onclick="filterIssues('warning',this)"><span class="sev-dot" style="background:var(--warn)"></span>Warning</button>
+        <button class="sev-filter-btn" id="f-info" onclick="filterIssues('info',this)"><span class="sev-dot" style="background:var(--info)"></span>Info</button>
+      </div>
+      <div class="issues-summary-bar" id="issues-summary"></div>
+      <div class="issues-scroll" id="issues-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── MODEL DATA ─────────────────────────────────────────────────────────────────
+const MODEL = {
+  meta: { project: "my_robot_system", ros_distro: "iron", extracted: "2025-12-08T14:30:00Z" },
+  launch_descriptions: [
+    {
+      id: "launch_desc_main",
+      launch_file_id: "launch/main.launch.py",
+      format: "python",
+      launch_sequence: [
+        "la:file_main:a3f5e2b4#0",
+        "la:file_main:c1d2e3f4#0",
+        "la:file_main:7c8a1e3f#0",
+        "la:file_main:2d9e4f1a#0",
+        "la:file_main:8b3c5e9f#0"
+      ],
+      actions: {
+        "la:file_main:a3f5e2b4#0": {
+          id: "la:file_main:a3f5e2b4#0", action_type: "declare_argument",
+          name: "use_camera", default_value: {type:"literal",value:"true"},
+          description: "Enable camera sensor", choices: ["true","false"],
+          conditions: [],
+          provenance: {extraction_method:"static_analysis",confidence:1.0,source_location:{file_path:"launch/main.launch.py",line_start:10}}
+        },
+        "la:file_main:c1d2e3f4#0": {
+          id: "la:file_main:c1d2e3f4#0", action_type: "declare_argument",
+          name: "robot_namespace", default_value: {type:"literal",value:"/robot"},
+          description: "Top-level robot namespace",
+          conditions: [],
+          provenance: {extraction_method:"static_analysis",confidence:1.0,source_location:{file_path:"launch/main.launch.py",line_start:12}}
+        },
+        "la:file_main:7c8a1e3f#0": {
+          id: "la:file_main:7c8a1e3f#0", action_type: "node",
+          package: {type:"literal",value:"sensor_pkg"},
+          executable: {type:"literal",value:"camera_node"},
+          name: {type:"literal",value:"camera_driver"},
+          namespace: {type:"argument_reference",argument_name:"robot_namespace"},
+          parameters: {
+            frame_rate: {type:"literal",value:30},
+            resolution: {type:"argument_reference",argument_name:"camera_res"}
+          },
+          conditions: [["eq",["launch_arg_get","use_camera"],"true"]],
+          provenance: {extraction_method:"static_analysis",confidence:0.95,source_location:{file_path:"launch/main.launch.py",line_start:15}}
+        },
+        "la:file_main:2d9e4f1a#0": {
+          id: "la:file_main:2d9e4f1a#0", action_type: "include",
+          included_launch_id: "launch_desc_sensors",
+          argument_mappings: {
+            use_sensors: {type:"argument_reference",argument_name:"use_camera"},
+            camera_fps:  {type:"literal",value:30}
+          },
+          conditions: [["feature_selected","sensors"]],
+          provenance: {extraction_method:"static_analysis",confidence:0.95,source_location:{file_path:"launch/main.launch.py",line_start:23}}
+        },
+        "la:file_main:8b3c5e9f#0": {
+          id: "la:file_main:8b3c5e9f#0", action_type: "group",
+          namespace: {type:"literal",value:"/debug"},
+          set_parameters: { use_sim_time: {type:"literal",value:true} },
+          children: ["la:file_main:1a2b3c4d#0","la:file_main:5e6f7g8h#0"],
+          conditions: [["eq",["launch_arg_get","debug"],"true"]],
+          provenance: {extraction_method:"static_analysis",confidence:0.88,source_location:{file_path:"launch/main.launch.py",line_start:30}},
+          _children: {
+            "la:file_main:1a2b3c4d#0": {
+              id: "la:file_main:1a2b3c4d#0", action_type: "node",
+              package: {type:"literal",value:"debug_tools"},
+              executable: {type:"literal",value:"monitor"},
+              name: {type:"literal",value:"system_monitor"},
+              conditions: [],
+              provenance: {extraction_method:"static_analysis",confidence:0.90,source_location:{file_path:"launch/main.launch.py",line_start:33}}
+            },
+            "la:file_main:5e6f7g8h#0": {
+              id: "la:file_main:5e6f7g8h#0", action_type: "set_parameter",
+              name: "log_level", value: {type:"literal",value:"debug"}, target_scope: "local",
+              conditions: [],
+              provenance: {extraction_method:"static_analysis",confidence:1.0,source_location:{file_path:"launch/main.launch.py",line_start:36}}
+            }
+          }
+        }
+      }
+    },
+    {
+      id: "launch_desc_sensors",
+      launch_file_id: "launch/sensors.launch.py",
+      format: "python",
+      launch_sequence: ["la:file_sens:b1c2d3e4#0","la:file_sens:9d8c7b6a#0","la:file_sens:f0e1d2c3#0","la:file_sens:aa11bb22#0"],
+      actions: {
+        "la:file_sens:b1c2d3e4#0": {
+          id: "la:file_sens:b1c2d3e4#0", action_type: "declare_argument",
+          name: "use_sensors", default_value: {type:"literal",value:"true"},
+          conditions: [],
+          provenance: {extraction_method:"static_analysis",confidence:1.0,source_location:{file_path:"launch/sensors.launch.py",line_start:8}}
+        },
+        "la:file_sens:9d8c7b6a#0": {
+          id: "la:file_sens:9d8c7b6a#0", action_type: "push_namespace",
+          namespace: {type:"literal",value:"/sensors"},
+          children: ["la:file_sens:aa11bb22#0"],
+          conditions: [["eq",["launch_arg_get","use_sensors"],"true"]],
+          provenance: {extraction_method:"static_analysis",confidence:1.0,source_location:{file_path:"launch/sensors.launch.py",line_start:11}},
+          _children: {
+            "la:file_sens:aa11bb22#0": {
+              id: "la:file_sens:aa11bb22#0", action_type: "node",
+              package: {type:"literal",value:"sensor_pkg"},
+              executable: {type:"literal",value:"lidar_node"},
+              name: {type:"literal",value:"lidar_driver"},
+              namespace: {type:"literal",value:"/sensors/lidar"},
+              parameters: { scan_rate: {type:"argument_reference",argument_name:"lidar_freq"} },
+              conditions: [],
+              provenance: {extraction_method:"static_analysis",confidence:0.92,source_location:{file_path:"launch/sensors.launch.py",line_start:14}}
+            }
+          }
+        },
+        "la:file_sens:f0e1d2c3#0": {
+          id: "la:file_sens:f0e1d2c3#0", action_type: "node",
+          package: {type:"literal",value:"nav2_pkg"},
+          executable: {type:"literal",value:"controller_server"},
+          name: {type:"argument_reference",argument_name:"controller_name"},
+          namespace: {type:"literal",value:"/navigation"},
+          conditions: [["and",["eq",["launch_arg_get","use_sensors"],"true"],["feature_selected","navigation"]]],
+          provenance: {extraction_method:"heuristic",confidence:0.65,source_location:{file_path:"launch/sensors.launch.py",line_start:22}}
+        },
+        "la:file_sens:aa11bb22#0": { id:"la:file_sens:aa11bb22#0", _skip_top_level:true }
+      }
+    }
+  ],
+  issues: [
+    {
+      id: "issue_type_mismatch_001", severity: "critical", category: "communication",
+      description: "Topic message type mismatch: /sensors/imu publisher emits sensor_msgs/msg/Imu but subscriber expects geometry_msgs/msg/Vector3. System will crash at runtime.",
+      affected_entities: [{type:"publication",id:"pub_imu_data"},{type:"subscription",id:"sub_imu_consumer"}],
+      location: {file_path:"src/imu_node.cpp",line_start:67},
+      analysis_tool: "haros_type_checker", analysis_timestamp: "2025-12-08T14:30:00Z",
+      execution_configuration_id: "config_production",
+      metadata: { publisher_type: "sensor_msgs/msg/Imu", subscriber_type: "geometry_msgs/msg/Vector3" }
+    },
+    {
+      id: "issue_qos_001", severity: "error", category: "communication",
+      description: "QoS incompatibility: publisher uses best_effort reliability but subscriber requires reliable. Messages may be silently dropped.",
+      affected_entities: [{type:"publication",id:"pub_sensor_data"},{type:"subscription",id:"sub_critical_controller"}],
+      location: {file_path:"src/sensor_node.cpp",line_start:45},
+      analysis_tool: "haros_qos_checker", analysis_timestamp: "2025-12-08T14:30:00Z",
+      execution_configuration_id: "config_production",
+      metadata: { recommendation: "Change publisher to reliable or subscriber to best_effort" }
+    },
+    {
+      id: "issue_deadlock_001", severity: "error", category: "architecture",
+      description: "Service call cycle detected: node_controller → node_planner → node_controller via /plan and /execute services. Potential deadlock under load.",
+      affected_entities: [{type:"node",id:"node_controller"},{type:"node",id:"node_planner"},{type:"service",id:"srv_plan"}],
+      location: null,
+      analysis_tool: "haros_deadlock_detector", analysis_timestamp: "2025-12-08T14:30:00Z",
+      execution_configuration_id: "config_production"
+    },
+    {
+      id: "issue_orphan_002", severity: "warning", category: "architecture",
+      description: "Publisher on topic '/debug/internal_state' has no subscribers in config_production. May indicate unused code or a missing component.",
+      affected_entities: [{type:"publication",id:"pub_debug_state"},{type:"topic",id:"topic_debug_state"}],
+      location: {file_path:"src/controller.cpp",line_start:120},
+      analysis_tool: "haros_orphan_detector", analysis_timestamp: "2025-12-08T14:30:00Z",
+      execution_configuration_id: "config_production"
+    },
+    {
+      id: "issue_rate_003", severity: "warning", category: "timing",
+      description: "Timer period 33ms (≈30 Hz) on /sensors/camera_driver may not satisfy the downstream rate requirement of 50 Hz declared on sub_image_processor.",
+      affected_entities: [{type:"timer",id:"timerd:node_impl_camera:publish"},{type:"subscription",id:"sub_image_processor"}],
+      location: {file_path:"src/camera_node.cpp",line_start:38},
+      analysis_tool: "haros_rate_analyzer", analysis_timestamp: "2025-12-08T14:30:00Z",
+      execution_configuration_id: "config_production"
+    },
+    {
+      id: "issue_info_001", severity: "info", category: "standards_compliance",
+      description: "Node name 'camera_Driver' contains uppercase letters. ROS 2 naming convention recommends snake_case for node names.",
+      affected_entities: [{type:"node",id:"node_camera_driver"}],
+      location: {file_path:"launch/main.launch.py",line_start:15},
+      analysis_tool: "haros_conventions", analysis_timestamp: "2025-12-08T14:30:00Z",
+      execution_configuration_id: null
+    }
+  ]
+};
+
+// ── IR EXPRESSION RENDERER ─────────────────────────────────────────────────────
+function renderIR(expr) {
+  if (!Array.isArray(expr)) return JSON.stringify(expr);
+  const op = expr[0];
+  if (op === 'eq')               return renderIR(expr[1]) + ' == ' + JSON.stringify(expr[2]);
+  if (op === 'neq')              return renderIR(expr[1]) + ' != ' + JSON.stringify(expr[2]);
+  if (op === 'and')              return expr.slice(1).map(renderIR).join(' && ');
+  if (op === 'or')               return '(' + expr.slice(1).map(renderIR).join(' || ') + ')';
+  if (op === 'not')              return '!' + renderIR(expr[1]);
+  if (op === 'launch_arg_get')   return 'arg(' + expr[1] + ')';
+  if (op === 'param_get')        return 'param(' + expr[1] + ')';
+  if (op === 'feature_selected') return 'feature(' + expr[1] + ')';
+  if (op === 'lifecycle_state_active') return 'lifecycle == active';
+  return JSON.stringify(expr);
+}
+
+// ── LAUNCH SUBSTITUTION RENDERER ──────────────────────────────────────────────
+function renderSubst(s, asHTML) {
+  if (s === undefined || s === null) return '';
+  if (typeof s !== 'object') return String(s);
+  if (s.type === 'literal') return String(s.value);
+  if (s.type === 'argument_reference')   return asHTML ? `<span class="subst">{${s.argument_name}}</span>` : `{${s.argument_name}}`;
+  if (s.type === 'environment_variable') return asHTML ? `<span class="subst">$${s.variable_name}</span>` : `$${s.variable_name}`;
+  if (s.type === 'file_path')            return s.package + '/' + s.relative_path;
+  if (s.type === 'expression')           return renderIR(s.expression);
+  return JSON.stringify(s);
+}
+
+function substIsLiteral(s) { return s && s.type === 'literal'; }
+
+// ── ACTION TYPE METADATA ───────────────────────────────────────────────────────
+const TYPES = {
+  node:             { abbr:'N',   cls:'chip-node',    label:'node' },
+  include:          { abbr:'INC', cls:'chip-include',  label:'include' },
+  group:            { abbr:'GRP', cls:'chip-group',    label:'group' },
+  push_namespace:   { abbr:'NS',  cls:'chip-ns',       label:'push_namespace' },
+  declare_argument: { abbr:'ARG', cls:'chip-arg',      label:'declare_argument' },
+  set_parameter:    { abbr:'SET', cls:'chip-param',    label:'set_parameter' }
+};
+function typeInfo(t) { return TYPES[t] || {abbr:'?', cls:'chip-arg', label:t}; }
+
+// ── TREE LABEL ─────────────────────────────────────────────────────────────────
+function treeLabel(a) {
+  if (a.action_type === 'node') {
+    const pkg  = renderSubst(a.package, true);
+    const exec = renderSubst(a.executable, true);
+    const name = a.name ? ` <span class="dim">as ${renderSubst(a.name, true)}</span>` : '';
+    return `${pkg}/${exec}${name}`;
+  }
+  if (a.action_type === 'include') {
+    return `<span class="dim">&rarr;</span> ${a.included_launch_id}`;
+  }
+  if (a.action_type === 'group') {
+    const ns = a.namespace ? ` <span class="dim">ns:${renderSubst(a.namespace, true)}</span>` : '';
+    return `group${ns}`;
+  }
+  if (a.action_type === 'push_namespace') {
+    return renderSubst(a.namespace, true);
+  }
+  if (a.action_type === 'declare_argument') {
+    const def = a.default_value !== undefined ? ` <span class="dim">= ${renderSubst(a.default_value, true)}</span>` : '';
+    return `${a.name}${def}`;
+  }
+  if (a.action_type === 'set_parameter') {
+    return `${a.name} = ${renderSubst(a.value, true)}`;
+  }
+  return a.id;
+}
+
+function condBadge(conds) {
+  if (!conds || !conds.length) return '';
+  const txt = renderIR(conds[0]) + (conds.length > 1 ? ' …' : '');
+  return `<span class="cond-badge" title="${conds.map(renderIR).join(' &amp;&amp; ')}">if ${txt}</span>`;
+}
+
+function confDot(c) {
+  const cls = c >= 0.85 ? 'conf-high' : c >= 0.60 ? 'conf-med' : 'conf-low';
+  const pct = Math.round(c * 100);
+  return `<span class="conf-pip ${cls}" title="confidence: ${pct}%"></span>`;
+}
+
+// ── RENDER ONE TREE NODE (recursive) ──────────────────────────────────────────
+function renderTreeNode(action, depth) {
+  if (action._skip_top_level) return '';
+  const ti = typeInfo(action.action_type);
+  const hasChildren = (action.action_type === 'group' || action.action_type === 'push_namespace')
+    && action.children && action.children.length > 0 && action._children;
+
+  const togHTML = hasChildren
+    ? `<span class="tree-toggle open" id="tog-${CSS.escape(action.id)}">&#9654;</span>`
+    : `<span class="tree-toggle"></span>`;
+
+  const indentPx = depth * 20 + 8;
+  const conds = action.conditions || [];
+  const conf  = action.provenance ? action.provenance.confidence : 1.0;
+  const isSelected = selectedId === action.id;
+
+  let html = `<div class="tree-node" id="tn-${CSS.escape(action.id)}">`;
+  html += `<div class="tree-row${isSelected?' selected':''}" onclick="selectAction('${action.id.replace(/'/g,"\\'")}')">`;
+  html += `<span class="tree-indent" style="width:${indentPx}px"></span>`;
+  html += togHTML;
+  html += `<span class="action-chip ${ti.cls}">${ti.abbr}</span>`;
+  html += `<span class="tree-label">${treeLabel(action)}</span>`;
+  html += condBadge(conds);
+  html += confDot(conf);
+  html += `</div>`;
+
+  if (hasChildren) {
+    html += `<div id="ch-${CSS.escape(action.id)}">`;
+    for (const cid of action.children) {
+      const child = action._children[cid];
+      if (child) html += renderTreeNode(child, depth + 1);
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+// ── RENDER FULL TREE ───────────────────────────────────────────────────────────
+function buildTree() {
+  let totalActions = 0;
+  let html = '';
+  for (const ld of MODEL.launch_descriptions) {
+    html += `<div class="launch-section-header">
+      <span class="launch-file-name">${ld.launch_file_id}</span>
+      <span class="launch-format-badge">${ld.format}</span>
+    </div>
+    <div class="launch-section-line"></div>`;
+
+    for (const aid of ld.launch_sequence) {
+      const action = ld.actions[aid];
+      if (action && !action._skip_top_level) {
+        html += renderTreeNode(action, 0);
+        totalActions++;
+      }
+    }
+    html += `<div style="height:18px"></div>`;
+  }
+  document.getElementById('cnt-launch').textContent = totalActions;
+  document.getElementById('tree-pane').innerHTML = html;
+}
+
+// ── SELECTION + DETAIL PANEL ───────────────────────────────────────────────────
+let selectedId = null;
+
+function findAction(id) {
+  for (const ld of MODEL.launch_descriptions) {
+    if (ld.actions[id] && !ld.actions[id]._skip_top_level) return ld.actions[id];
+    for (const a of Object.values(ld.actions)) {
+      if (a._children && a._children[id]) return a._children[id];
+    }
+  }
+  return null;
+}
+
+function selectAction(id) {
+  const a = findAction(id);
+  if (!a) return;
+  document.querySelectorAll('.tree-row.selected').forEach(el => el.classList.remove('selected'));
+  selectedId = id;
+  const row = document.querySelector(`#tn-${CSS.escape(id)} > .tree-row`);
+  if (row) row.classList.add('selected');
+  renderDetail(a);
+}
+
+function field(key, valHTML) {
+  return `<div class="detail-field">
+    <div class="detail-key">${key}</div>
+    <div class="detail-val">${valHTML}</div>
+  </div>`;
+}
+
+function substField(key, s) {
+  const isLit = substIsLiteral(s);
+  const rendered = renderSubst(s);
+  const cls = isLit ? '' : ' subst-val';
+  return `<div class="detail-field">
+    <div class="detail-key">${key}</div>
+    <div class="detail-val${cls}">${rendered}</div>
+  </div>`;
+}
+
+const TYPE_COLORS = {
+  node:             'color:var(--node-fg)',
+  include:          'color:var(--include-fg)',
+  group:            'color:var(--group-fg)',
+  push_namespace:   'color:var(--ns-fg)',
+  declare_argument: 'color:var(--arg-fg)',
+  set_parameter:    'color:var(--param-fg)'
+};
+
+function renderDetail(a) {
+  const ti = typeInfo(a.action_type);
+  const style = TYPE_COLORS[a.action_type] || '';
+  let props = '';
+
+  if (a.action_type === 'node') {
+    props += substField('package', a.package);
+    props += substField('executable', a.executable);
+    if (a.name)      props += substField('name', a.name);
+    if (a.namespace) props += substField('namespace', a.namespace);
+    if (a.parameters && Object.keys(a.parameters).length) {
+      const plines = Object.entries(a.parameters)
+        .map(([k,v]) => `${k}: ${renderSubst(v)}`).join('<br>');
+      props += field('parameters', `<span style="line-height:1.8">${plines}</span>`);
+    }
+    if (a.remappings && a.remappings.length) {
+      const rlines = a.remappings.map(r => `${r.from} → ${renderSubst(r.to)}`).join('<br>');
+      props += field('remappings', rlines);
+    }
+  } else if (a.action_type === 'declare_argument') {
+    props += field('name', a.name);
+    if (a.default_value !== undefined) props += substField('default', a.default_value);
+    if (a.choices && a.choices.length)  props += field('choices', a.choices.join(', '));
+    if (a.description) props += `<div class="detail-field"><div class="detail-key">description</div><div class="detail-val sans" style="font-family:var(--sans);color:var(--text1)">${a.description}</div></div>`;
+  } else if (a.action_type === 'include') {
+    props += field('target', a.included_launch_id);
+    if (a.argument_mappings && Object.keys(a.argument_mappings).length) {
+      const mlines = Object.entries(a.argument_mappings)
+        .map(([k,v]) => `${k}: ${renderSubst(v)}`).join('<br>');
+      props += field('argument mappings', `<span style="line-height:1.8">${mlines}</span>`);
+    }
+  } else if (a.action_type === 'group') {
+    if (a.namespace)       props += substField('namespace', a.namespace);
+    if (a.set_parameters && Object.keys(a.set_parameters).length) {
+      const plines = Object.entries(a.set_parameters)
+        .map(([k,v]) => `${k}: ${renderSubst(v)}`).join('<br>');
+      props += field('set parameters', `<span style="line-height:1.8">${plines}</span>`);
+    }
+  } else if (a.action_type === 'push_namespace') {
+    props += substField('namespace', a.namespace);
+  } else if (a.action_type === 'set_parameter') {
+    props += field('name', a.name);
+    props += substField('value', a.value);
+    if (a.target_scope) props += field('scope', a.target_scope);
+  }
+
+  const conds = a.conditions || [];
+  const condSection = conds.length ? `
+    <div class="detail-section">
+      <div class="detail-section-title">Conditions</div>
+      ${conds.map(c => `<div class="ir-expr">${renderIR(c)}</div>`).join('')}
+    </div>` : '';
+
+  const prov = a.provenance;
+  const provSection = prov ? `
+    <div class="detail-section">
+      <div class="detail-section-title">Provenance</div>
+      ${field('method', prov.extraction_method)}
+      ${field('confidence', `${confDot(prov.confidence)} ${Math.round(prov.confidence*100)}%`)}
+      ${prov.source_location ? field('location', prov.source_location.file_path + ':' + prov.source_location.line_start) : ''}
+    </div>` : '';
+
+  document.getElementById('detail-pane').innerHTML = `
+    <div class="detail-header">
+      <div style="flex:1;min-width:0">
+        <div class="detail-type-badge" style="display:inline-flex;${style};background:none;border:1px solid currentColor;margin-bottom:5px">${ti.label}</div>
+        <div class="detail-id">${a.id}</div>
+      </div>
+      <span class="detail-close" onclick="closeDetail()">&#x2715;</span>
+    </div>
+    ${props ? `<div class="detail-section"><div class="detail-section-title">Properties</div>${props}</div>` : ''}
+    ${condSection}
+    ${provSection}
+  `;
+}
+
+function closeDetail() {
+  selectedId = null;
+  document.querySelectorAll('.tree-row.selected').forEach(el => el.classList.remove('selected'));
+  document.getElementById('detail-pane').innerHTML = `
+    <div class="detail-empty">
+      <div class="detail-empty-inner">
+        <div class="detail-empty-icon">&#9656;</div>
+        Select any action<br>to inspect its details
+      </div>
+    </div>`;
+}
+
+// ── COLLAPSE/EXPAND (toggle on toggle arrow click) ─────────────────────────────
+document.addEventListener('click', function(e) {
+  const tog = e.target.closest('.tree-toggle');
+  if (!tog || tog.classList.contains('leaf')) return;
+  const row = tog.closest('.tree-row');
+  const nodeEl = row ? row.closest('.tree-node') : null;
+  if (!nodeEl) return;
+  const id = nodeEl.id.replace('tn-','');
+  const childrenEl = document.getElementById('ch-' + id);
+  if (!childrenEl) return;
+  const open = tog.classList.toggle('open');
+  childrenEl.style.display = open ? '' : 'none';
+  e.stopPropagation();
+});
+
+// ── TAB SWITCHING ──────────────────────────────────────────────────────────────
+function switchTab(name) {
+  ['launch','issues'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t === name);
+    document.getElementById('panel-'+t).classList.toggle('active', t === name);
+  });
+}
+
+// ── ISSUES ─────────────────────────────────────────────────────────────────────
+let issueFilter = 'all';
+
+function buildIssuesSummary() {
+  const counts = {};
+  for (const i of MODEL.issues) counts[i.severity] = (counts[i.severity] || 0) + 1;
+  const order = ['critical','error','warning','info'];
+  return order.filter(s => counts[s]).map(s =>
+    `<span class="sum-stat"><strong>${counts[s]}</strong> ${s}</span>`
+  ).join('');
+}
+
+function renderEntityChip(e) {
+  const idShort = e.id.length > 28 ? '…' + e.id.slice(-24) : e.id;
+  return `<span class="entity-chip"><span class="entity-chip-type">${e.type}:</span>${idShort}</span>`;
+}
+
+function renderIssueCard(issue) {
+  const locStr = issue.location ? `${issue.location.file_path}:${issue.location.line_start}` : null;
+  const entHTML = issue.affected_entities.map(renderEntityChip).join('');
+  return `<div class="issue-card sev-${issue.severity}">
+    <div class="issue-header">
+      <span class="sev-tag st-${issue.severity}">${issue.severity}</span>
+      <span class="cat-tag">${issue.category}</span>
+      ${issue.execution_configuration_id ? `<span class="config-tag">${issue.execution_configuration_id}</span>` : ''}
+    </div>
+    <div class="issue-desc">${issue.description}</div>
+    ${entHTML ? `<div class="entity-row">${entHTML}</div>` : ''}
+    <div class="issue-footer">
+      ${locStr ? `<span class="issue-footer-item"><span class="lbl">loc</span>${locStr}</span>` : ''}
+      <span class="issue-footer-item"><span class="lbl">tool</span>${issue.analysis_tool}</span>
+    </div>
+  </div>`;
+}
+
+function buildIssuesList(filter) {
+  const visible = filter === 'all' ? MODEL.issues : MODEL.issues.filter(i => i.severity === filter);
+  if (!visible.length) return '<div class="empty-state">No issues match the selected filter.</div>';
+  return visible.map(renderIssueCard).join('');
+}
+
+function filterIssues(sev, el) {
+  issueFilter = sev;
+  document.querySelectorAll('.sev-filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('issues-list').innerHTML = buildIssuesList(sev);
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────────
+(function init() {
+  buildTree();
+  document.getElementById('cnt-issues').textContent = MODEL.issues.length;
+  document.getElementById('issues-summary').innerHTML = buildIssuesSummary();
+  document.getElementById('issues-list').innerHTML = buildIssuesList('all');
+})();
+</script>
+</body>
+</html>

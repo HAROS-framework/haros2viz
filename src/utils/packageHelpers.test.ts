@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { Model } from '../types/model';
 import {
   countNodeImplementationsForPackage,
-  countLaunchDescriptionsForPackage,
   countIssuesForPackage,
   getNodeImplementationsForPackage,
   getIssuesForPackage,
@@ -115,7 +114,7 @@ describe('packageHelpers', () => {
         category: 'architecture',
         description: 'No location issue',
         affected_entities: [],
-        location: null,
+        location: undefined,
         analysis_tool: 'test_tool',
         analysis_timestamp: '2026-05-18T12:00:00Z',
       });

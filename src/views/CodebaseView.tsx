@@ -9,6 +9,7 @@ import { Breadcrumb } from '../components/layout/Breadcrumb';
 import { Modal } from '../components/layout/Modal';
 import { WorkspaceLevel } from './Codebase/WorkspaceLevel';
 import { PackageDetail } from './Codebase/PackageDetail';
+import LaunchTreeView from './Codebase/LaunchTreeView';
 import { PackageDepsModal } from './Codebase/PackageDepsModal';
 import styles from './Codebase/CodebaseView.module.css';
 
@@ -31,13 +32,9 @@ export function CodebaseView() {
       return <PackageDetail />;
     }
 
-    // For launch and nodeImpl, show placeholders for now
+    // For launch and nodeImpl, show views
     if (codebaseLevel.type === 'launch') {
-      return (
-        <div className={styles.placeholder}>
-          <p>Launch tree view — Phase 3</p>
-        </div>
-      );
+      return <LaunchTreeView />;
     }
 
     if (codebaseLevel.type === 'nodeImpl') {

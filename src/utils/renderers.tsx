@@ -4,12 +4,15 @@ import type { IRExpression } from '../types/common'
 
 export function renderIR(expr: IRExpression): string {
   if (!Array.isArray(expr)) {
-    return JSON.stringify(expr)
+    if (expr === null) return 'null'
+    if (typeof expr === 'string') return JSON.stringify(expr)
+    if (typeof expr === 'number' || typeof expr === 'boolean') return String(expr)
+    return '«unknown»'
   }
 
   const op = expr[0]
-  if (op === 'eq') return renderIR(expr[1]) + ' == ' + JSON.stringify(expr[2])
-  if (op === 'neq') return renderIR(expr[1]) + ' != ' + JSON.stringify(expr[2])
+  if (op === 'eq') return `${renderIR(expr[1] as IRExpression)} == ${renderIR(expr[2] as IRExpression)}`
+  if (op === 'neq') return `${renderIR(expr[1] as IRExpression)} != ${renderIR(expr[2] as IRExpression)}`
   if (op === 'and') return expr.slice(1).map(renderIR).join(' && ')
   if (op === 'or') return '(' + expr.slice(1).map(renderIR).join(' || ') + ')'
   if (op === 'not') return '!' + renderIR(expr[1])
@@ -17,7 +20,7 @@ export function renderIR(expr: IRExpression): string {
   if (op === 'param_get') return 'param(' + expr[1] + ')'
   if (op === 'feature_selected') return 'feature(' + expr[1] + ')'
   if (op === 'lifecycle_state_active') return 'lifecycle == active'
-  return JSON.stringify(expr)
+  return '«unknown»'
 }
 
 export function renderSubst(value: LaunchSubstitution | undefined | null, asText = false): ReactNode {

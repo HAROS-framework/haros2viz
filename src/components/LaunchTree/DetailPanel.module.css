@@ -1,0 +1,18 @@
+.panel { padding:var(--space-md); height:100%; display:flex; flex-direction:column; overflow-y:auto; font-size:var(--font-size-sm) }
+.header { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-md); padding-bottom:var(--space-sm); border-bottom:1px solid var(--border) }
+.title { font-weight:700; color:var(--text0) }
+.close { background:transparent; border:none; cursor:pointer; color:var(--text2); padding:0; width:20px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-sm); }
+.close:hover { background-color:var(--bg2); color:var(--text0) }
+.section { margin-top:var(--space-md) }
+.sectionTitle { font-size:var(--font-size-xs); font-weight:700; color:var(--text1); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:var(--space-sm) }
+.key { font-size:var(--font-size-xs); color:var(--text2); margin-bottom:var(--space-xs); text-transform:uppercase; letter-spacing:0.3px; font-weight:600 }
+.val { font-family:var(--font-mono); color:var(--text0); padding:var(--space-xs) var(--space-sm); background-color:var(--bg2); border-radius:var(--radius-sm); margin-bottom:var(--space-sm); word-break:break-word }
+.ir { font-family:var(--font-mono); color:var(--warn); padding:var(--space-xs) var(--space-sm); background-color:rgba(251, 191, 36, 0.08); border-radius:var(--radius-sm); margin-bottom:var(--space-sm); word-break:break-word }
+.emptyState { text-align:center; color:var(--text2); padding:var(--space-lg) var(--space-md) }
+.unresolved  { color: var(--text2); font-style: italic; font-family: var(--font-mono); font-size: var(--font-size-sm); }
+.substEnv    { color: var(--color-param); font-family: var(--font-mono); font-size: var(--font-size-sm); }
+.substDefault { color: var(--text2); }
+.sourceLink  { background: none; border: none; padding: 0; cursor: pointer; color: var(--accent); font-family: var(--font-mono); font-size: var(--font-size-sm); text-decoration: underline dotted; }
+.list        { margin: 0; padding-left: var(--space-md); list-style: none; }
+.list li     { margin-bottom: 2px; font-family: var(--font-mono); font-size: var(--font-size-sm); }
+.mono        { font-family: var(--font-mono); font-size: var(--font-size-sm); }

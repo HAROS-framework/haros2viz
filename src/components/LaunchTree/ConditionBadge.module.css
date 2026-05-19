@@ -1,0 +1,1 @@
+.cond { font-size:var(--font-size-xs); background-color:var(--warn-bg); color:var(--warn); padding:var(--space-xs) var(--space-sm); border-radius:var(--radius-sm); font-family:var(--font-mono); white-space:nowrap }

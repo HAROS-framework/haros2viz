@@ -1,127 +1,140 @@
-# Phase 2 Implementation Plan — Codebase View Levels 0 & 1
+# Phase 3 — Codebase View: Launch Tree (detailed implementation plan)
 
-## Overview
+Status: Ready for implementation
+Estimated duration: 1 week
+Depends on: Phase 0 (types, stores, routing), Phase 1 (shared components), Phase 2 (Codebase drill-down)
 
-Build the Codebase view shell and package drill-down flow. Phase 2 should implement workspace/package navigation, package summary cards, package detail layout, breadcrumbs, and a small dependency modal. Keep the focus on data presentation and navigation; do not implement the launch tree or node details yet.
+Overview
+--------
+Phase 3 ports the prototype launch tree UI into React components and integrates it into the Codebase View at Level 2a. The UI is data-driven from the loaded `model.launch_descriptions` and presents an interactive, collapsible launch tree alongside a flexible detail pane that renders substitutions, IR expressions, and provenance.
 
----
+Design decisions (finalized)
+----------------------------
+- Reuse the prototype's structure and design tokens in `styles/variables.css`.
+- Localize expand/collapse state inside `TreeNode` components; centralize selection via a small hook `useLaunchTreeSelection()` backed by `uiStore`.
+- `renderIR` and `renderSubstitution` are pure utilities; `renderIR` returns human-readable strings but does not attempt to evaluate expressions.
+- Substitutions are shown only in the detail panel (tree labels remain compact).
+- Detail pane width is flexible (use flex layout; `flex-grow` for detail pane). No fixed px width.
+- Performance optimisation (virtualisation) is deferred — profile first and apply targeted optimisations if necessary.
+- Leave a TODO placeholder for the Phase 7 "Add to config" button (no active behaviour in Phase 3).
 
-## Phase 2 Tasks
+Architecture summary
+--------------------
+High-level component responsibilities:
 
-### 1. Codebase shell and navigation wiring
+- `views/Codebase/LaunchTreeView.tsx` (container)
+	- Loads `LaunchDescription` from `modelStore` via `useModel()` or `useLaunchActions(launchDescriptionId)` hook.
+	- Provides the top-level layout and wiring between tree pane and detail pane.
 
-- Convert `src/views/CodebaseView.tsx` from placeholder to a shell component.
-- Use `useUIStore()` and `useModel()`.
-- Render `WorkspaceLevel` when `codebaseLevel.type === 'workspace'`.
-- Render `PackageDetail` when `codebaseLevel.type === 'package'`.
-- Render `Breadcrumb` at the top of the Codebase view.
-- Keep `codebaseLevel.type === 'launch'` and `nodeImpl` as future placeholders or null states.
+- `components/LaunchTree/*` (presentational)
+	- `TreeNode` (recursive) — renders a single action and its children.
+	- `TreeRow` — the clickable row with toggle, chip, label, condition badge, confidence dot.
+	- `ActionChip` — type abbr and color.
+	- `ConditionBadge` — displays `if ...` using `renderIR`.
+	- `DetailPanel` — fully renders substitutions, conditions, provenance for the selected action.
 
-### 2. Breadcrumb component
+- Utilities
+	- `utils/irRenderer.ts` — `renderIR(expr): string`, `renderTreeLabel(action): string` (tree label behaviour: compact; substitutions hidden)
+	- `utils/renderers.tsx` — `renderSubstitution(subst): ReactElement | string` (already exists; extend if needed)
 
-- Add `src/components/layout/Breadcrumb.tsx`.
-- Show: Workspace > package name.
-- When the breadcrumb workspace item is clicked, call `navigateCodebase({ type: 'workspace' })`.
-- When the package item is active, render it as plain text.
-- Use accessible text and simple markup.
+Implementation steps
+--------------------
 
-### 3. Workspace level package cards
+Step 1 — Utilities (priority)
+- Create `src/utils/irRenderer.ts` with:
+	- `renderIR(expr: IRExpression): string` — pure function, whitelist supported ops (`eq`, `neq`, `and`, `or`, `not`, `launch_arg_get`, `param_get`, `feature_selected`, `lifecycle_state_active`). Unknown ops return `‹unknown›`.
+	- `renderTreeLabel(action: LaunchAction): string` — compact tree label: show package/executable for `node`, `→ included_launch_id` for `include`, `group` for `group` (namespace shown in detail), declare/set show names only.
+- Add `src/utils/irRenderer.test.ts` covering operators, deep nesting, unknown ops, null inputs.
 
-- Add `src/views/Codebase/WorkspaceLevel.tsx`.
-- Read the first workspace from `model.workspaces[0]`.
-- For each package, calculate:
-  - `nodeImplCount` via `model.node_implementations.filter((ni) => ni.package === pkg.name).length`
-  - `launchCount` via heuristic filter of `model.launch_descriptions` using `launch_file_id` path and `package.path`
-  - `issueCount` by matching `issue.location.file_path` prefix against `pkg.path`
-- Render package cards with name, version, build system, counts, and issue badge.
-- Add click handling to navigate to package detail: `navigateCodebase({ type: 'package', packageId: pkg.id })`.
-- Include a header with workspace name and `Dep graph` button.
+Step 2 — Presentational components (scaffold + unit tests)
+- Files to create under `src/components/LaunchTree/`:
+	- `TreeNode.tsx` (recursive)
+	- `TreeRow.tsx`
+	- `TreeToggle.tsx`
+	- `ActionChip.tsx`
+	- `ConditionBadge.tsx`
+	- `DetailPanel.tsx`
+	- CSS modules: `TreeNode.module.css`, `TreeRow.module.css`, `ActionChip.module.css`, `ConditionBadge.module.css`, `DetailPanel.module.css`
+- Implement `TreeNode` as a pure functional component with `isCollapsed` state, stable `key` usage, and `React.memo` where helpful.
+- Unit tests: snapshot tests and interaction tests for collapse/expand and selection hooks.
 
-### 4. Package detail layout
+Step 3 — Container view
+- Create `src/views/Codebase/LaunchTreeView.tsx`:
+	- Two-column flex layout (left tree, right flexible detail pane).
+	- Use `useModel()` (or `useLaunchActions`) to obtain `launch_descriptions` and pass root actions to `TreeNode`.
+	- Hook up a TODO comment for Phase 7 Add-to-config button: `{/* TODO: Phase 7 Add to config button */}` in header.
+	- Wrap view with an `ErrorBoundary` to avoid whole-view crashes.
 
-- Add `src/views/Codebase/PackageDetail.tsx`.
-- Find the package by `package.id` from `model.workspaces[0].packages`.
-- Build left column: launch file list.
-  - Filter launch descriptions by package path heuristics.
-  - If no launch descriptions map cleanly, render a helpful empty state.
-  - Render each launch row with `launch_file_id`, format, and a placeholder for future status.
-- Build right column: node implementation list.
-  - Filter `model.node_implementations` by `package === pkg.name`.
-  - Show package node impl count and list each implementation name/executable.
-- Add a package issue summary panel under the columns.
-  - Filter issues to the package using file path matching.
-  - Show severity counts and a short issue list.
-- Add click handlers for launch and node rows that set `uiStore.codebaseLevel` to `launch` or `nodeImpl`.
-  - The target state may show an "unimplemented" placeholder for now.
+Step 4 — Routing & uiStore
+- Modify `src/views/Codebase/index.tsx` to render `LaunchTreeView` when `uiStore.codebaseLevel.type === 'launch'`.
+- Ensure `src/store/uiStore.ts` includes `selectedActionId` and expose selectors/setters; implement `useLaunchTreeSelection()` hook that reads/writes that value.
 
-### 5. Modal and dependency graph
+Step 5 — Styling
+- Use design tokens from `src/styles/variables.css`.
+- Port relevant prototype CSS rules into component CSS modules, adopting the class names used by components.
 
-- Add `src/components/layout/Modal.tsx`.
-  - Overlay wrapper
-  - Close button and Escape key handler
-  - Optional `onClose` callback
-- Add `src/views/Codebase/PackageDepsModal.tsx`.
-  - Use `model.workspaces[0].packages` and lightweight dependency inference.
-  - Render a simple list of package names and dependency arrows, or a minimalist graph.
-- Extend `src/views/CodebaseView.tsx` to render the modal when `activeModal?.type === 'package-deps'`.
-- Use `useUIStore().openModal({ type: 'package-deps', packageId })` from the workspace header button.
+Step 6 — Testing
+- Unit tests (Vitest): `renderIR`, `renderSubstitution`, `TreeRow` snapshots.
+- Component tests (React Testing Library): verify tree rendering, collapse/expand, selection updates `DetailPanel` content, keyboard accessibility.
+- Integration test: `LaunchTreeView` with a fixture `LaunchDescription` covering node/include/group/push_namespace and conditions.
+- E2E (Playwright): a single happy-path test verifying navigation and detail panel contents.
 
-### 6. Styling and CSS modules
+Step 7 — Validation & performance
+- Add `scripts/bench/generateLargeLaunch.js` that synthesizes large `LaunchDescription` fixtures for profiling.
+- Use React Profiler (dev-only route or test harness) to capture mount/render times; acceptance threshold: 1000 synthetic nodes mount within ~2s on a dev machine — tune as necessary.
 
-- Add CSS modules for the new view components: `CodebaseView.module.css`, `WorkspaceLevel.module.css`, `PackageDetail.module.css`, `Breadcrumb.module.css`, `Modal.module.css`.
-- Use global tokens from `src/styles/variables.css`.
-- Keep styling consistent with the existing dark theme and spacing.
-- Avoid inline styles except for incidental layout in React markup.
+Step 8 — Pre-merge checklist
+- `tsc --noEmit` passes (project uses `strict: true`)
+- `npm run lint` passes
+- Unit and component tests pass
+- Accessibility smoke test (keyboard navigation) passes
+- TODO comment for Phase 7 Add-to-config button present in `LaunchTreeView` header
 
-### 7. Focused tests and validation
+Validation & edge cases (explicit)
+--------------------------------
+- Empty launch description: show a centered message `No actions in this file`.
+- Missing action references: skip missing children, log debug warning, show `— missing action —` placeholder in the tree.
+- Unresolved substitutions in detail: render as `<unresolved>` dimmed.
+- Unknown IR ops: render `‹unknown›` and surface a console.warn (emitted by a dev-only wrapper, not the pure function).
 
-- Add component tests for `CodebaseView`, `WorkspaceLevel`, and `PackageDetail`.
-- Add helper tests for package metric derivation and package issue filtering.
-- Add one test for breadcrumb navigation between workspace and package.
-- Add one test for the package dependency modal opening.
+Accessibility & i18n
+---------------------
+- Tree rows: `role="treeitem"`, `tabIndex=0`, Enter to select, basic Arrow key navigation (up/down) support.
+- Toggle: `aria-expanded` state, accessible label.
+- Strings centralized in a small `i18n` object for future translation.
 
----
+Developer practices
+-------------------
+- Container/presentational separation, small hooks for wiring, pure utilities, defensive rendering, exhaustive TypeScript switches with `assertNever` helper.
+- Add `index.ts` in `src/components/LaunchTree` to re-export components for easier imports and tests.
 
-## Relevant Files
+Acceptance criteria (runnable)
+-----------------------------
+Manual quick checks:
+1. `npm run dev`
+2. Load the example JSON via `ModelLoader`.
+3. Navigate: Workspace → Package → Launch file; confirm tree appears.
+4. Expand/collapse nodes, select a node, verify detail panel shows substitutions and provenance.
 
-- `src/views/CodebaseView.tsx`
-- `src/views/Codebase/WorkspaceLevel.tsx`
-- `src/views/Codebase/PackageDetail.tsx`
-- `src/components/layout/Breadcrumb.tsx`
-- `src/components/layout/Modal.tsx`
-- `src/views/Codebase/PackageDepsModal.tsx`
-- `src/store/uiStore.ts`
-- `src/styles/variables.css`
-- `src/test/**` for new tests
+Automated commands (CI):
+```bash
+npm run lint
+npm test -- --watch=false
+npm run test:ui -- --ci
+# optional
+npx playwright test
+```
 
----
+Developer checklist (pre-merge)
+- [ ] `tsc --noEmit` passes
+- [ ] `npm run lint` passes
+- [ ] Unit tests for `renderIR` and `renderSubstitution` present and passing
+- [ ] Component tests for `TreeNode` and `LaunchTreeView` passing
+- [ ] Integration test covers selection and detail rendering
+- [ ] Accessibility checks performed
 
-## Verification Checklist
+Notes / TODOs
+------------
+- Phase 7: implement Add-to-config behaviour; Phase 3 leaves a passive placeholder and a clear TODO comment in `LaunchTreeView` header.
+- Phase 5: resolver will provide evaluated substitutions and `resolved` flags — UI will adopt those when available.
 
-- [ ] `CodebaseView` renders `WorkspaceLevel` for the workspace state.
-- [ ] Package cards render name, version, build system, node count, launch count, and issue count.
-- [ ] Clicking a package card switches to package detail and updates the breadcrumb.
-- [ ] Package detail shows the selected package name, launch list, node list, and package issues.
-- [ ] Breadcrumb workspace click returns to the workspace overview.
-- [ ] The dependency graph modal opens and closes.
-- [ ] Empty states render when there are no package-specific launches or issues.
-
----
-
-## Review & Optimization Notes
-
-- Prioritize navigation and package summary; do not implement launch-tree details or node detail pages yet.
-- Add a utility module for package-related filters if the same heuristics are used in both workspace and package detail.
-- Validate path-based package matching with a dedicated unit test, because the model does not explicitly link launch files to packages.
-- Ensure the modal state is generic and reusable, rather than coupling it to a single package graph.
-- Confirm the breadcrumb uses `package.id`, not `package.name`, for navigation state.
-- Add tests for the case where `model.workspaces[0]` is missing or empty if the app should handle malformed models gracefully.
-
----
-
-## Missing Tests / Validation Discovered
-
-- [ ] No explicit test yet for invalid `packageId` navigation.
-- [ ] Need a test for package issue matching when `location` is null or the issue is global.
-- [ ] Need a validation test for the `Dep graph` modal open/close cycle.
-- [ ] Need a manual scenario for package launch attribution heuristics to ensure fallback behavior is acceptable.

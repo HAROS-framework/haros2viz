@@ -4,7 +4,6 @@
 
 import { useModel } from '../../hooks/useModel';
 import { useUIStore } from '../../store/uiStore';
-import SeverityTag from '../../components/SeverityTag';
 import {
   countNodeImplementationsForPackage,
   countLaunchDescriptionsForPackage,
