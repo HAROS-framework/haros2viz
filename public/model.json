@@ -45,8 +45,84 @@
       "executable": "example_node",
       "node_type": "standard",
       "language": "cpp",
-      "publishers": [],
-      "subscriptions": [],
+      "publishers": [
+        {
+          "id": "pub_imu_data",
+          "topic": "/sensors/imu",
+          "message_type": "sensor_msgs/msg/Imu",
+          "qos_profile": {
+            "reliability": "best_effort",
+            "durability": "volatile",
+            "history": "keep_last",
+            "depth": 10
+          },
+          "provenance": {
+            "extraction_method": "static_analysis",
+            "confidence": 0.95,
+            "source_location": {
+              "file_path": "src/example_pkg/src/example_node.cpp",
+              "line_start": 45
+            }
+          }
+        },
+        {
+          "id": "pub_debug_state",
+          "topic": "/debug/internal_state",
+          "message_type": "std_msgs/msg/String",
+          "qos_profile": {
+            "reliability": "reliable",
+            "durability": "transient_local",
+            "history": "keep_all"
+          },
+          "provenance": {
+            "extraction_method": "static_analysis",
+            "confidence": 0.9,
+            "source_location": {
+              "file_path": "src/example_pkg/src/example_node.cpp",
+              "line_start": 120
+            }
+          }
+        }
+      ],
+      "subscriptions": [
+        {
+          "id": "sub_imu_consumer",
+          "topic": "/sensors/imu",
+          "message_type": "geometry_msgs/msg/Vector3",
+          "qos_profile": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "keep_last",
+            "depth": 10
+          },
+          "provenance": {
+            "extraction_method": "static_analysis",
+            "confidence": 0.95,
+            "source_location": {
+              "file_path": "src/example_pkg/src/example_node.cpp",
+              "line_start": 67
+            }
+          }
+        },
+        {
+          "id": "sub_critical_controller",
+          "topic": "/critical_data",
+          "message_type": "std_msgs/msg/String",
+          "qos_profile": {
+            "reliability": "reliable",
+            "durability": "transient_local",
+            "history": "keep_all"
+          },
+          "provenance": {
+            "extraction_method": "static_analysis",
+            "confidence": 0.9,
+            "source_location": {
+              "file_path": "src/example_pkg/src/example_node.cpp",
+              "line_start": 80
+            }
+          }
+        }
+      ],
       "service_servers": [],
       "service_clients": [],
       "action_servers": [],

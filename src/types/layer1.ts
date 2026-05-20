@@ -20,74 +20,58 @@ export interface CallbackInfo {
   source_location?: SourceRef;
 }
 
-export interface PublisherDeclaration {
+export interface DeclarationBase {
   id: string;
+  creation_conditions: IRExpression[];
+  provenance: ElementProvenance;
+}
+
+export interface PublisherDeclaration extends DeclarationBase {
   topic_name: string;
   message_type: string;
   qos_profile: QoSProfile;
-  creation_conditions: IRExpression[];
   callback_info?: CallbackInfo;
-  provenance: ElementProvenance;
 }
 
-export interface SubscriptionDeclaration {
-  id: string;
+export interface SubscriptionDeclaration extends DeclarationBase {
   topic_name: string;
   message_type: string;
   qos_profile: QoSProfile;
-  creation_conditions: IRExpression[];
   callback_info?: CallbackInfo;
-  provenance: ElementProvenance;
 }
 
-export interface ServiceServerDeclaration {
-  id: string;
+export interface ServiceServerDeclaration extends DeclarationBase {
   service_name: string;
   service_type: string;
-  creation_conditions: IRExpression[];
   callback_info?: CallbackInfo;
-  provenance: ElementProvenance;
 }
 
-export interface ServiceClientDeclaration {
-  id: string;
+export interface ServiceClientDeclaration extends DeclarationBase {
   service_name: string;
   service_type: string;
-  creation_conditions: IRExpression[];
   callback_info?: CallbackInfo;
-  provenance: ElementProvenance;
 }
 
-export interface ActionServerDeclaration {
-  id: string;
+export interface ActionServerDeclaration extends DeclarationBase {
   action_name: string;
   action_type: string;
-  creation_conditions: IRExpression[];
   callback_info?: CallbackInfo;
-  provenance: ElementProvenance;
 }
 
-export interface ActionClientDeclaration {
-  id: string;
+export interface ActionClientDeclaration extends DeclarationBase {
   action_name: string;
   action_type: string;
-  creation_conditions: IRExpression[];
   callback_info?: CallbackInfo;
-  provenance: ElementProvenance;
 }
 
-export interface TimerDeclaration {
-  id: string;
+export interface TimerDeclaration extends DeclarationBase {
   period: Duration;
-  callback_info: CallbackInfo;
-  creation_conditions: IRExpression[];
+  callback_info: CallbackInfo
   autostart?: boolean;
   oneshot?: boolean;
-  provenance: ElementProvenance;
 }
 
-export interface ParameterDeclaration {
-  id: string;
+export interface ParameterDeclaration extends DeclarationBase {
   name: string;
   type:
     | 'int'
@@ -101,7 +85,6 @@ export interface ParameterDeclaration {
   default_value?: unknown;
   description?: string;
   read_only?: boolean;
-  provenance: ElementProvenance;
 }
 
 export interface NodeImplementation {

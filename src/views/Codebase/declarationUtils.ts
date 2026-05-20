@@ -1,4 +1,5 @@
 import type {
+  DeclarationBase,
   PublisherDeclaration,
   SubscriptionDeclaration,
   TimerDeclaration,
@@ -42,19 +43,16 @@ export function getDeclarationSecondaryLabel(decl: Declaration): string | undefi
 export function getDeclarationConditions(decl: Declaration): IRExpression[] {
   // Many declarations include `creation_conditions`
   // Fallback to empty array when missing
-  // @ts-expect-error - creation_conditions may not exist on every union member
-  return (decl as { creation_conditions?: IRExpression[] }).creation_conditions ?? [];
+  return (decl as DeclarationBase).creation_conditions ?? [];
 }
 
 export function getDeclarationSource(decl: Declaration): SourceRef | undefined {
   // Prefer callback source_location if present
-  // @ts-expect-error callback_info may not exist on every union member
   const cb = (decl as { callback_info?: { source_location?: SourceRef } }).callback_info;
   if (cb && cb.source_location) return cb.source_location;
 
   // Fall back to provenance.source_location when available
-  // @ts-expect-error provenance exists on all declaration types per metamodel
-  const prov = (decl as { provenance?: { source_location?: SourceRef } }).provenance;
+  const prov = (decl as DeclarationBase).provenance;
   if (prov && prov.source_location) return prov.source_location;
 
   return undefined;

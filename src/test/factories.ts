@@ -21,7 +21,7 @@ export function buildPublisherDeclaration(overrides?: Partial<PublisherDeclarati
 export function buildTimerDeclaration(overrides?: Partial<TimerDeclaration>): TimerDeclaration {
   const base: TimerDeclaration = {
     id: 'timer_1',
-    period: { seconds: 0 },
+    period: { nanoseconds: 33_000_000 }, // 33ms a common timer period for 30Hz updates
     callback_info: { type: 'timer', function_name: 'on_timer' },
     creation_conditions: [],
     provenance: { extraction_method: 'static_analysis', confidence: 1 },

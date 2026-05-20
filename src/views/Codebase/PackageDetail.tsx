@@ -18,6 +18,36 @@ export function PackageDetail() {
   const model = useModel();
   const { codebaseLevel, navigateCodebase } = useUIStore();
 
+  const pkg =
+    model && codebaseLevel.type === 'package'
+      ? findPackageById(model, codebaseLevel.packageId)
+      : null;
+
+  const nodeImpls = useMemo(
+    () => (model && pkg ? getNodeImplementationsForPackage(model, pkg.name) : []),
+    [model, pkg]
+  );
+
+  const launchDescs = useMemo(
+    () => (model && pkg ? getLaunchDescriptionsForPackage(model, pkg) : []),
+    [model, pkg]
+  );
+
+  const packageIssues = useMemo(
+    () => (model && pkg ? getIssuesForPackage(model, pkg) : []),
+    [model, pkg]
+  );
+
+  const issueCounts = useMemo(
+    () => ({
+      critical: packageIssues.filter((i) => i.severity === 'critical').length,
+      error:    packageIssues.filter((i) => i.severity === 'error').length,
+      warning:  packageIssues.filter((i) => i.severity === 'warning').length,
+      info:     packageIssues.filter((i) => i.severity === 'info').length,
+    }),
+    [packageIssues]
+  );
+
   if (!model || codebaseLevel.type !== 'package') {
     return (
       <div className={styles.emptyState}>
@@ -26,7 +56,6 @@ export function PackageDetail() {
     );
   }
 
-  const pkg = findPackageById(model, codebaseLevel.packageId);
   if (!pkg) {
     return (
       <div className={styles.emptyState}>
@@ -34,28 +63,6 @@ export function PackageDetail() {
       </div>
     );
   }
-
-  const nodeImpls = useMemo(
-    () => getNodeImplementationsForPackage(model, pkg.name),
-    [model, pkg.name]
-  );
-
-  const launchDescs = useMemo(
-    () => getLaunchDescriptionsForPackage(model, pkg),
-    [model, pkg]
-  );
-
-  const packageIssues = useMemo(() => getIssuesForPackage(model, pkg), [model, pkg]);
-
-  const issueCounts = useMemo(
-    () => ({
-      critical: packageIssues.filter((i) => i.severity === 'critical').length,
-      error: packageIssues.filter((i) => i.severity === 'error').length,
-      warning: packageIssues.filter((i) => i.severity === 'warning').length,
-      info: packageIssues.filter((i) => i.severity === 'info').length,
-    }),
-    [packageIssues]
-  );
 
   const handleLaunchClick = (launchDescId: string) => {
     navigateCodebase({

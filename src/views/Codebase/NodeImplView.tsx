@@ -1,7 +1,5 @@
-import React from 'react';
-import { Breadcrumb } from '../../components/layout/Breadcrumb';
 import styles from './NodeImplView.module.css';
-import { useModelStore } from '../../store/modelStore';
+import { useModel } from '../../hooks/useModel';
 import { useUIStore } from '../../store/uiStore';
 import DeclarationSection from './DeclarationSection';
 import DeclarationRow from './DeclarationRow';
@@ -15,7 +13,7 @@ function formatLanguage(lang?: string) {
 }
 
 export default function NodeImplView() {
-  const model = useModelStore((s) => s.model);
+  const model = useModel();
   const codebaseLevel = useUIStore((s) => s.codebaseLevel);
 
   if (!model) return <div className={styles.root}>Node implementation not found.</div>;
@@ -26,8 +24,6 @@ export default function NodeImplView() {
 
   return (
     <div className={styles.root}>
-      <div className={styles.breadcrumb}><Breadcrumb /></div>
-
       <header className={styles.header}>
         <div className={styles.title}>{node.executable}</div>
         <div className={styles.meta}>{node.package} · {formatLanguage(node.language)} · {node.node_type}</div>

@@ -1,4 +1,3 @@
-import React from 'react';
 import styles from './DeclarationRow.module.css';
 import type { 
   PublisherDeclaration,

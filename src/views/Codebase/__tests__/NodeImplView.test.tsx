@@ -49,6 +49,18 @@ describe('NodeImplView', () => {
     useUIStore.setState({ codebaseLevel: { type: 'nodeImpl', packageId: 'test_pkg', nodeImplId: 'ni_test' } });
   });
 
+  it('collapses empty sections by default', () => {
+    render(<NodeImplView />);
+
+    // Subscribers section has count=0, so its button must start collapsed
+    const subscribersBtn = screen.getByRole('button', { name: /Subscribers/i });
+    expect(subscribersBtn).toHaveAttribute('aria-expanded', 'false');
+
+    // Publishers section has count=1, so its button must start expanded
+    const publishersBtn = screen.getByRole('button', { name: /Publishers/i });
+    expect(publishersBtn).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('renders sections and declaration details', () => {
     render(<NodeImplView />);
 

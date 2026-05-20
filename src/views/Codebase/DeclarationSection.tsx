@@ -9,7 +9,7 @@ interface Props {
 }
 
 export default function DeclarationSection({ title, count, defaultExpanded = false, children }: Props) {
-  const [expanded, setExpanded] = useState<boolean>(defaultExpanded ?? count > 0);
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   const toggle = () => setExpanded((s) => !s);
 

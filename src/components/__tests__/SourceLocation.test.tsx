@@ -1,14 +1,17 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import SourceLocation from '../SourceLocation';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
+import SourceLocation from '../SourceLocation';
 
 describe('SourceLocation', () => {
   beforeEach(() => {
-    Object.assign(navigator, {
-      clipboard: {
-        writeText: vi.fn(),
-      },
-    });
+    if (!navigator.clipboard) {
+      Object.assign(navigator, {
+        clipboard: {
+          writeText: async () => {},
+        },
+      });
+    }
   });
 
   it('shows fallback when source is undefined', () => {
@@ -17,16 +20,18 @@ describe('SourceLocation', () => {
   });
 
   it('renders file and line and copies to clipboard on click', async () => {
+    const user = userEvent.setup();
     const source = { file_path: 'src/camera.cpp', line_start: 45 } as const;
     render(<SourceLocation source={source} />);
 
-    const btn = screen.getByRole('button');
     expect(screen.getByText('src/camera.cpp:45')).toBeInTheDocument();
 
-    await fireEvent.click(btn);
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('src/camera.cpp:45');
+    const writeTextSpy = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockResolvedValue(undefined);
 
-    // copied! feedback should appear
+    await user.click(screen.getByRole('button'));
+    expect(writeTextSpy).toHaveBeenCalledWith('src/camera.cpp:45');
     expect(await screen.findByText('copied!')).toBeInTheDocument();
   });
 });
