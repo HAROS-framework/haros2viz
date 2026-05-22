@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ExecutionConfiguration, ExecutionCommand } from '../types/layer3';
+import type { ResolutionOutput } from '../resolver/types';
 
 interface ConfigurationState {
   // Which pre-existing config is currently displayed in the graph
@@ -27,10 +28,10 @@ interface ConfigurationState {
   // User-built configs (persisted to localStorage)
   userConfigs: ExecutionConfiguration[];
 
-  // Cached resolution results keyedby config ID
+  // Cached resolution results keyed by config ID
   // This will be populated by the resolver in later phases
-  resolvedConfigs: Record<string, unknown>;
-  storeResolution: (configId: string, result: unknown) => void;
+  resolvedConfigs: Record<string, ResolutionOutput>;
+  storeResolution: (configId: string, result: ResolutionOutput) => void;
 }
 
 export const useConfigurationStore = create<ConfigurationState>()(
