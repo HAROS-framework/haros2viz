@@ -32,6 +32,12 @@ interface ConfigurationState {
   // This will be populated by the resolver in later phases
   resolvedConfigs: Record<string, ResolutionOutput>;
   storeResolution: (configId: string, result: ResolutionOutput) => void;
+
+  // UI state for the Configurations view
+  sidebarCollapsed: boolean;
+  issuesPanelCollapsed: boolean;
+  toggleSidebar: () => void;
+  toggleIssuesPanel: () => void;
 }
 
 export const useConfigurationStore = create<ConfigurationState>()(
@@ -42,6 +48,10 @@ export const useConfigurationStore = create<ConfigurationState>()(
 
       setActiveConfig: (id) => set({ activeConfigId: id }),
       setCompareConfig: (id) => set({ compareConfigId: id }),
+      sidebarCollapsed: false,
+      issuesPanelCollapsed: false,
+      toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+      toggleIssuesPanel: () => set((s) => ({ issuesPanelCollapsed: !s.issuesPanelCollapsed })),
 
       draftConfig: null,
 

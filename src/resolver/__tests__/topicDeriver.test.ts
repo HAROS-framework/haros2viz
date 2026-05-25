@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { deriveTopics } from '../topicDeriver';
 
-const baseProvenance = { extraction_method: 'static_analysis', confidence: 1 };
+const baseProvenance = { extraction_method: 'static_analysis' as const, confidence: 1 };
+const baseQosProfile = {
+  history: 'keep_last' as const,
+  reliability: 'reliable' as const,
+  durability: 'volatile' as const,
+};
 
 describe('deriveTopics', () => {
   it('groups publications and subscriptions by topic name and message type', () => {
@@ -11,7 +16,7 @@ describe('deriveTopics', () => {
         node_id: 'node1',
         topic_name: '/camera/image_raw',
         message_type: 'sensor_msgs/msg/Image',
-        qos_profile: { history: 'keep_last', reliability: 'reliable', durability: 'volatile' },
+        qos_profile: baseQosProfile,
         provenance: baseProvenance,
       },
       {
@@ -19,7 +24,7 @@ describe('deriveTopics', () => {
         node_id: 'node2',
         topic_name: '/camera/image_raw',
         message_type: 'sensor_msgs/msg/Image',
-        qos_profile: { history: 'keep_last', reliability: 'reliable', durability: 'volatile' },
+        qos_profile: baseQosProfile,
         provenance: baseProvenance,
       },
     ];
@@ -30,7 +35,7 @@ describe('deriveTopics', () => {
         node_id: 'node3',
         topic_name: '/camera/image_raw',
         message_type: 'sensor_msgs/msg/Image',
-        qos_profile: { history: 'keep_last', reliability: 'reliable', durability: 'volatile' },
+        qos_profile: baseQosProfile,
         provenance: baseProvenance,
       },
       {
@@ -38,7 +43,7 @@ describe('deriveTopics', () => {
         node_id: 'node4',
         topic_name: '/camera/info',
         message_type: 'sensor_msgs/msg/CameraInfo',
-        qos_profile: { history: 'keep_last', reliability: 'reliable', durability: 'volatile' },
+        qos_profile: baseQosProfile,
         provenance: baseProvenance,
       },
     ];
@@ -67,7 +72,7 @@ describe('deriveTopics', () => {
         node_id: 'node1',
         topic_name: '/shared',
         message_type: 'type/A',
-        qos_profile: { history: 'keep_last', reliability: 'reliable', durability: 'volatile' },
+        qos_profile: baseQosProfile,
         provenance: baseProvenance,
       },
     ];
@@ -77,7 +82,7 @@ describe('deriveTopics', () => {
         node_id: 'node2',
         topic_name: '/shared',
         message_type: 'type/B',
-        qos_profile: { history: 'keep_last', reliability: 'reliable', durability: 'volatile' },
+        qos_profile: baseQosProfile,
         provenance: baseProvenance,
       },
     ];

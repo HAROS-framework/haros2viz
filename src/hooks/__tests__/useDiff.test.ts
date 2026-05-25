@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeResolutionDiff } from '../useDiff';
 import type { ResolutionOutput } from '../../resolver/types';
 
-const provenance = { extraction_method: 'static_analysis', confidence: 1 };
+const provenance = { extraction_method: 'static_analysis' as const, confidence: 1 };
 const qosProfile = {
   history: 'keep_last' as const,
   reliability: 'reliable' as const,

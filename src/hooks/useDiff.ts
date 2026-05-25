@@ -1,7 +1,14 @@
 import { useMemo } from 'react';
+import { useConfigurationStore } from '../store/configurationStore';
+import { useModelStore } from '../store/modelStore';
+import {
+  graphDataFromRuntime,
+  graphDataFromResolution,
+  hasPreResolvedData,
+} from '../utils/graphConverters';
+import type { DiffMap, GraphData } from '../types/graph';
+import type { Model } from '../types/model';
 import type { ResolutionOutput, DiffStatus } from '../resolver/types';
-import type { Node } from '../types/layer4';
-import type { Topic } from '../types/layer5';
 
 function arraysEqual(left: readonly string[], right: readonly string[]) {
   if (left.length !== right.length) return false;
@@ -11,7 +18,7 @@ function arraysEqual(left: readonly string[], right: readonly string[]) {
   return true;
 }
 
-function compareNodeFields(left: Node, right: Node): string[] {
+function compareNodeFields(left: ResolutionOutput['nodes'][number], right: ResolutionOutput['nodes'][number]): string[] {
   const changedFields: string[] = [];
   if (left.package !== right.package) changedFields.push('package');
   if (left.executable !== right.executable) changedFields.push('executable');
@@ -24,7 +31,7 @@ function compareNodeFields(left: Node, right: Node): string[] {
   return changedFields;
 }
 
-function compareTopicFields(left: Topic, right: Topic): string[] {
+function compareTopicFields(left: ResolutionOutput['topics'][number], right: ResolutionOutput['topics'][number]): string[] {
   const changedFields: string[] = [];
   if (left.message_type !== right.message_type) changedFields.push('message_type');
   if (!arraysEqual([...left.publishers].sort(), [...right.publishers].sort())) {
@@ -103,8 +110,59 @@ export function computeResolutionDiff(
 }
 
 export function useDiff(
-  left: ResolutionOutput | null,
-  right: ResolutionOutput | null
-): Map<string, DiffStatus> {
-  return useMemo(() => computeResolutionDiff(left, right), [left, right]);
+  baseConfigId: string | null,
+  compareConfigId: string | null
+): DiffMap {
+  const model = useModelStore((s) => s.model);
+  const resolvedConfigs = useConfigurationStore((s) => s.resolvedConfigs);
+
+  return useMemo((): DiffMap => {
+    if (!baseConfigId || !compareConfigId || !model) return new Map();
+    if (baseConfigId === compareConfigId) {
+      const gd = getGraphData(model, resolvedConfigs, baseConfigId);
+      if (!gd) return new Map();
+      const map: DiffMap = new Map();
+      for (const n of gd.nodes) map.set(n.id, 'unchanged');
+      for (const t of gd.topics) map.set(t.id, 'unchanged');
+      return map;
+    }
+
+    const base = getGraphData(model, resolvedConfigs, baseConfigId);
+    const compare = getGraphData(model, resolvedConfigs, compareConfigId);
+    if (!base || !compare) return new Map();
+
+    const map: DiffMap = new Map();
+    const baseNodeIds = new Set(base.nodes.map((n) => n.id));
+    const compareNodeIds = new Set(compare.nodes.map((n) => n.id));
+    const baseTopicIds = new Set(base.topics.map((t) => t.id));
+    const compareTopicIds = new Set(compare.topics.map((t) => t.id));
+
+    for (const id of baseNodeIds) {
+      map.set(id, compareNodeIds.has(id) ? 'unchanged' : 'removed');
+    }
+    for (const id of compareNodeIds) {
+      if (!baseNodeIds.has(id)) map.set(id, 'added');
+    }
+
+    for (const id of baseTopicIds) {
+      map.set(id, compareTopicIds.has(id) ? 'unchanged' : 'removed');
+    }
+    for (const id of compareTopicIds) {
+      if (!baseTopicIds.has(id)) map.set(id, 'added');
+    }
+
+    return map;
+  }, [baseConfigId, compareConfigId, model, resolvedConfigs]);
+}
+
+function getGraphData(
+  model: Model | null,
+  resolvedConfigs: Record<string, unknown>,
+  configId: string
+): GraphData | null {
+  if (!model) return null;
+  const cached = resolvedConfigs[configId];
+  if (cached) return graphDataFromResolution(cached as Parameters<typeof graphDataFromResolution>[0]);
+  if (hasPreResolvedData(model, configId)) return graphDataFromRuntime(model, configId);
+  return null;
 }

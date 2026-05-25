@@ -1,0 +1,138 @@
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--bg1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 0.2s ease;
+  position: relative;
+}
+
+.collapsed {
+  width: 40px;
+}
+
+.toggleBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text1);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.toggleBtn:hover {
+  background: var(--bg2);
+  color: var(--text0);
+}
+
+.content {
+  padding: 40px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.sectionTitle {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  margin-bottom: 4px;
+}
+
+.command {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmdType {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.cmdTarget {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text0);
+  word-break: break-all;
+}
+
+.args {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.arg {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  background: var(--bg3);
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  color: var(--text1);
+}
+
+.empty {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.computeArea {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.computeBtn {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.15s;
+}
+
+.computeBtn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--bg0);
+}
+
+.computeBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.computeError {
+  font-size: 11px;
+  color: var(--error);
+  word-break: break-word;
+}

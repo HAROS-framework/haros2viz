@@ -1,40 +1,62 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useModelStore } from '../store/modelStore';
 import { useConfigurationStore } from '../store/configurationStore';
+import {
+  hasPreResolvedData,
+  graphDataFromRuntime,
+  graphDataFromResolution,
+} from '../utils/graphConverters';
 import { resolveConfiguration } from '../resolver/configurationResolver';
-import type { ResolutionOutput } from '../resolver/types';
-import type { ExecutionConfiguration } from '../types/layer3';
+import type { GraphData } from '../types/graph';
 
-export function useResolved(configId: string): ResolutionOutput | null {
-  const model = useModelStore((state) => state.model);
-  const userConfigs = useConfigurationStore((state) => state.userConfigs);
-  const resolved = useConfigurationStore(
-    (state) => state.resolvedConfigs[configId]
-  ) as ResolutionOutput | undefined;
-  const storeResolution = useConfigurationStore((state) => state.storeResolution);
+export type ResolvedState =
+  | { status: 'no-config' }
+  | { status: 'pre-resolved'; graphData: GraphData }
+  | { status: 'cached'; graphData: GraphData }
+  | { status: 'needs-compute' }
+  | { status: 'error'; message: string };
 
-  const config = useMemo<ExecutionConfiguration | null>(() => {
-    if (!model && userConfigs.length === 0) return null;
+export function useResolved(configId: string | null): ResolvedState {
+  const model = useModelStore((s) => s.model);
+  const resolvedConfigs = useConfigurationStore((s) => s.resolvedConfigs);
 
-    const modelConfig = model?.execution_configurations.find(
-      (candidate) => candidate.id === configId
-    );
-    if (modelConfig) return modelConfig;
+  return useMemo((): ResolvedState => {
+    if (!configId || !model) return { status: 'no-config' };
 
-    return userConfigs.find((candidate) => candidate.id === configId) ?? null;
-  }, [configId, model, userConfigs]);
-
-  const output = useMemo<ResolutionOutput | null>(() => {
-    if (!model || !config) return null;
-    if (resolved) return resolved;
-    return resolveConfiguration(config, model);
-  }, [config, model, resolved]);
-
-  useEffect(() => {
-    if (output && !resolved) {
-      storeResolution(configId, output);
+    if (resolvedConfigs[configId]) {
+      return {
+        status: 'cached',
+        graphData: graphDataFromResolution(resolvedConfigs[configId]),
+      };
     }
-  }, [configId, output, resolved, storeResolution]);
 
-  return output;
+    if (hasPreResolvedData(model, configId)) {
+      return {
+        status: 'pre-resolved',
+        graphData: graphDataFromRuntime(model, configId),
+      };
+    }
+
+    return { status: 'needs-compute' };
+  }, [configId, model, resolvedConfigs]);
+}
+
+export function useComputeConfig(): (configId: string) => Promise<void> {
+  const model = useModelStore((s) => s.model);
+  const userConfigs = useConfigurationStore((s) => s.userConfigs);
+  const storeResolution = useConfigurationStore((s) => s.storeResolution);
+
+  return async (configId: string) => {
+    if (!model) throw new Error('No model loaded');
+
+    const allConfigs = [...(userConfigs ?? [])];
+    const config =
+      model.execution_configurations.find((c) => c.id === configId) ??
+      allConfigs.find((c) => c.id === configId);
+
+    if (!config) throw new Error(`Configuration not found: ${configId}`);
+
+    const result = resolveConfiguration(config, model);
+    storeResolution(configId, result);
+  };
 }

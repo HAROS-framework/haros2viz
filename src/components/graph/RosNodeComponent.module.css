@@ -1,0 +1,52 @@
+.node {
+  width: 200px;
+  height: 64px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  cursor: default;
+  transition: border-color 0.15s;
+}
+
+.node:hover {
+  border-color: var(--border-hi);
+}
+
+.selected {
+  border-color: var(--accent);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.impl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 16px;
+}
+
+.added { border-color: var(--diff-added); background: var(--diff-added-bg); }
+.removed { border-color: var(--diff-removed); background: var(--diff-removed-bg); }
+.changed { border-color: var(--diff-changed); background: var(--diff-changed-bg); }

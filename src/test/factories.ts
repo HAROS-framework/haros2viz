@@ -6,7 +6,6 @@ import type {
 } from '../types/layer1';
 import type {
   LaunchDescription,
-  LaunchAction,
   LaunchSubstitution,
   Remapping,
   NodeAction,

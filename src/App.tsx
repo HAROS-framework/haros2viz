@@ -8,7 +8,7 @@ import { Topbar } from './components/layout/Topbar';
 import { TabBar } from './components/layout/TabBar';
 import { ModelLoader } from './components/ModelLoader';
 import { CodebaseView } from './views/CodebaseView';
-import { ConfigurationsView } from './views/ConfigurationsView';
+import ConfigurationsView from './views/ConfigurationsView';
 import { IssuesView } from './views/IssuesView';
 import './styles/variables.css';
 import './App.css';

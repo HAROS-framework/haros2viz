@@ -2,7 +2,7 @@
 
 ## Repository Overview
 
-`haros2viz` is a React + TypeScript SPA built with Vite. It is designed to load a HAROS2 model JSON file, present a codebase explorer, show issue reports, and eventually support configuration workflows.
+`haros2viz` is a React + TypeScript SPA built with Vite. It loads a HAROS2 model JSON file, offers codebase exploration and issue reporting, and includes a working Configurations graph view for execution configurations.
 
 ### Key top-level files
 
@@ -29,7 +29,6 @@
   - Bootstraps React and renders `<App />` into the DOM root
 - `src/App.tsx`
   - Application shell with React Router
-  - Exports default `App`
   - Uses `useModel()` to determine whether to show the model loader or the routed views
   - Routes:
     - `/codebase/*` → `<CodebaseView />`
@@ -46,6 +45,11 @@
     - `useModel()` → returns currently loaded model
     - `useLoadModel()` → returns function to load a model
     - `useClearModel()` → returns function to clear the loaded model
+- `useResolved.ts`
+  - Provides `useResolved(configId)` to select the current configuration graph state
+  - Provides `useComputeConfig()` to resolve a configuration and cache the result
+- `useDiff.ts`
+  - Computes graph diff state when a base and compare configuration are selected
 
 ### `src/store`
 
@@ -58,137 +62,136 @@
     - `loadModel(raw: unknown)`
     - `clearModel()`
 - `uiStore.ts`
-  - Zustand store for ephemeral UI state
-  - Manages navigation level, active modal, issue filters, selected launch action
+  - Zustand store for UI state
+  - Manages navigation level, active modal, issue filters, selected launch action, and similar UI controls
   - Exports `useUIStore`
-  - Key types:
-    - `CodebaseLevel` (`workspace`, `package`, `launch`, `nodeImpl`)
-    - `ActiveModal` (`add-to-config`, `package-deps`, `command-args`, or `null`)
-    - `IssueFilters`
 - `configurationStore.ts`
-  - Present but not yet inspected in detail; likely holds configuration state for the future Configurations view
+  - Zustand store for configuration-related UI state and cached resolution results
+  - Tracks `activeConfigId`, `compareConfigId`, `sidebarCollapsed`, `issuesPanelCollapsed`, `userConfigs`, and `resolvedConfigs`
+  - Exposes actions like `setActiveConfig`, `setCompareConfig`, `storeResolution`, `toggleSidebar`, and `toggleIssuesPanel`
 
 ### `src/types`
 
 - `model.ts`
   - Top-level `Model` interface for HAROS2 data
-  - Combines these sections:
+  - Combines:
     - `workspaces`
     - `node_implementations`
     - `launch_descriptions`
     - `execution_configurations`
-    - `runtime` nodes/publications/subscriptions/timers/parameters/topics
-    - `issues`, `metrics`, `verification_results`
+    - `runtime` entities
+    - `issues`, `metrics`, and `verification_results`
 - Layered schema modules:
   - `layer0.ts`, `layer1.ts`, `layer2.ts`, `layer3.ts`, `layer4.ts`, `layer5.ts`, `layer6.ts`
   - `common.ts`
-  - These types describe workspaces, launch descriptions, node implementations, runtime entities, topics, and issues
+  - These define workspace, launch, runtime, topic, and issue types
+- `types/graph.ts`
+  - Defines the unified internal graph model for the Configurations view
+  - Includes `GraphNodeData`, `GraphTopicData`, `GraphEdgeData`, and `GraphData`
 
 ### `src/resolver`
 
-This folder contains the algorithmic model-resolution logic.
-
 - `types.ts`
-  - Resolver-specific types such as `EvaluationContext`, `ScopeContext`, `InterpretedNodeAction`, `ResolutionIssue`, and `ResolverOutput`
+  - Resolver-specific domain types such as `ResolutionOutput`, `ResolutionIssue`, and `DiffStatus`
 - `configurationResolver.ts`
-  - Likely resolves execution configuration details from the model
+  - Resolves execution configurations into runtime-like outputs
 - `conflictDetector.ts`
-  - Likely detects naming and remapping conflicts during resolution
+  - Detects conflicts from resolved topology
 - `irEvaluator.ts`
-  - Likely evaluates intermediate representations and expressions in launch descriptions
+  - Evaluates intermediate representations and expressions in launch descriptions
 - `launchInterpreter.ts`
-  - Likely interprets launch description actions into resolved runtime entities
+  - Interprets launch actions into resolved nodes and execution data
 - `nodeInstantiator.ts`
-  - Likely instantiates node definitions from resolved launch actions
+  - Builds runtime node entities from resolved launch actions
 - `topicDeriver.ts`
-  - Likely derives topic connections from runtime pub/sub definitions
+  - Derives topic relationships from publications and subscriptions
 
 ### `src/components`
 
-This folder contains reusable UI components.
-
-#### Root UI components
-
 - `ModelLoader.tsx`
   - Drag-and-drop and file input UI for loading HAROS2 JSON models
-  - Uses `useLoadModel()` to load parsed JSON into `modelStore`
+  - Loads parsed JSON into `modelStore`
 - `TopBar.tsx`
-  - Shows project name, ROS distro, and extraction timestamp when model is loaded
-  - Always visible at top of app
+  - Displays model metadata, ROS distribution, and extraction details
 - `TabBar.tsx`
-  - Navigation tabs for `Codebase`, `Configurations`, and `Issues`
-  - Badge counts shown for execution configurations and issues
+  - Provides navigation between `Codebase`, `Configurations`, and `Issues`
 
-#### Component subfolders
+#### Graph-related components
 
-- `components/layout/`
-  - `Breadcrumb.tsx`
-  - `Modal.tsx`
-  - `Topbar.tsx`
-  - `TabBar.tsx`
-- `components/Issues/`
-  - `IssueCard.tsx`
-  - `IssuesPanel.tsx`
-  - `IssuesTable.tsx`
-- `components/LaunchTree/`
-  - Tree rendering primitives and detail panels for launch actions
-  - Includes `TreeNode.tsx`, `TreeRow.tsx`, `ActionDetail.tsx`, and support badges
+- `components/graph/`
+  - `RosNodeComponent.tsx`
+  - `TopicNodeComponent.tsx`
+  - `NamespaceGroup.tsx`
+  - `CommunicationEdge.tsx`
+  - These render the Configurations graph inside React Flow
 
 ### `src/views`
 
 - `CodebaseView.tsx`
   - Main codebase explorer view
-  - Chooses display based on `codebaseLevel` from `uiStore`
-  - Renders:
-    - `<WorkspaceLevel />`
-    - `<PackageDetail />`
-    - `<LaunchTreeView />`
-    - `<NodeImplView />`
-    - `<PackageDepsModal />` in a modal
+  - Renders workspace/package/launch/node implementation panels based on `uiStore` state
 - `ConfigurationsView.tsx`
-  - Placeholder view for configuration workflows
-  - Currently renders a “Not yet implemented” message
+  - Fully implemented configuration graph view
+  - Renders a compare bar, diff legend, sidebar, graph canvas, and issues panel
 - `IssuesView.tsx`
-  - Filters, summary, and issue table for loaded model issues
-  - Uses `useUIStore()` for filter state and `IssuesTable` for display
+  - Issue filtering and reporting UI for loaded model issues
 
-### Other `src` folders
+- `src/views/Configurations/`
+  - `CompareBar.tsx`
+  - `CommandSidebar.tsx`
+  - `ComputedGraph.tsx`
+  - `DiffLegend.tsx`
+  - `IssuesSummaryPanel.tsx`
+  - `EmptyGraphState.tsx`
+  - Supporting CSS modules for these components
 
-- `src/data/`
-  - `model.ts`
-  - Likely contains fixtures, examples, or model-loading helpers
-- `src/utils/`
-  - Utility functions such as `formatDuration.ts`, render helpers, and package helpers
-- `src/test/`
-  - Factories and test setup helpers for the test suite
-- `src/styles/`
-  - CSS variables and global styling
-- `src/components/__tests__/`, `src/hooks/__tests__/`, `src/resolver/__tests__/`
-  - Unit and integration tests for UI components, hooks, and resolver logic
+### `src/utils`
+
+- `graphConverters.ts`
+  - Converts runtime or resolver output into unified `GraphData`
+- `elkLayout.ts`
+  - Computes node/edge positions using ELK for the graph canvas
+- Other utilities for formatting and package helpers
+
+### `src/test`
+
+- `factories.ts`
+  - Test object builders for model and resolver unit tests
+- `setup.ts`
+  - Test environment setup
+- `__tests__/`
+  - Contains unit tests for hooks and resolver functionality
 
 ## Workflows and Behavior
 
 - The app starts with a model loader and requires a HAROS2 JSON file.
-- After loading, the UI switches into a routed SPA with three main workspaces:
-  1. `Codebase` — drill down through workspace/package/launch/node implementation views
-  2. `Configurations` — planned future view for execution configuration editing
-  3. `Issues` — issue filtering and reporting UI
-- `uiStore` tracks navigation state, active modals, filters, and selection state.
-- `modelStore` validates and retains a loaded model as an immutable app-level object.
-- `resolver/*` implements the domain logic that interprets launch descriptions, resolves substitutions, and detects configuration issues.
+- After loading, the UI becomes a routed SPA with three main workspaces:
+  1. `Codebase` — codebase exploration and drill-down views
+  2. `Configurations` — execution configuration graph view with diff support
+  3. `Issues` — issue filtering and reporting
+- `uiStore` manages navigation and UI state; `modelStore` retains the loaded model.
+- `configurationStore` manages active/compare configurations, cached resolution output, collapsible sidebar state, and issue panel state.
+- `useResolved` selects whether a config is pre-resolved, cached, or needs computing.
+- `useDiff` computes comparison state for nodes and topics between two configs.
+- `graphConverters` normalize runtime and resolver output into a single graph representation.
+- The graph rendering pipeline is:
+  - convert data to `GraphData`
+  - compute layout with ELK
+  - render nodes/edges via React Flow
 
-## Notes for an External Agent
+## Current Project State
 
-- The app is a client-side React viewer with no backend server in the repository.
-- `src/types` defines the HAROS2 model schema, and `src/resolver` performs interpretation/resolution work.
-- The current production-ready features are model loading, codebase exploration, and issue browsing.
-- The `Configurations` tab is a placeholder and appears to be a future milestone.
+- The Configurations view is implemented with an actual graph workflow.
+- Build succeeds cleanly (`npm run build`).
+- The `Configurations` graph supports both pre-resolved runtime data and cached resolver output.
+- Diff mode is implemented for comparing two configurations.
+- Known issue: browser console warnings were addressed by fixing Zustand selector and component update logic.
 
 ## Recommended Starting Points
 
-- `src/App.tsx` for app routing and main UI flow
-- `src/components/ModelLoader.tsx` for how models are loaded
-- `src/store/modelStore.ts` for model validation and storage
-- `src/store/uiStore.ts` for navigation and UI state
-- `src/views/CodebaseView.tsx` for main codebase presentation logic
-- `src/resolver/types.ts` for the domain model used by the resolver
+- `src/App.tsx` — main routing and top-level view switching
+- `src/views/ConfigurationsView.tsx` — current configuration workflow entrypoint
+- `src/types/graph.ts` and `src/utils/graphConverters.ts` — graph data model and conversion logic
+- `src/views/Configurations/ComputedGraph.tsx` — graph rendering and layout integration
+- `src/store/configurationStore.ts` — configuration state and UI toggles
+- `src/resolver/types.ts` — resolver output and domain type definitions

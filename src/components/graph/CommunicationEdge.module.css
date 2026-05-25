@@ -1,0 +1,28 @@
+.tooltip {
+  position: absolute;
+  background: var(--bg3);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  pointer-events: none;
+  z-index: 100;
+  min-width: 140px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.key {
+  font-family: var(--font-mono);
+  color: var(--text2);
+}
+
+.val {
+  font-family: var(--font-mono);
+  color: var(--text0);
+}

@@ -1,0 +1,15 @@
+.legend {
+  display: flex;
+  gap: 16px;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.added { color: var(--diff-added); }
+.removed { color: var(--diff-removed); }
+.changed { color: var(--diff-changed); }
+.unchanged { color: var(--text2); }

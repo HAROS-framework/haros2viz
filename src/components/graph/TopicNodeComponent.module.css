@@ -1,0 +1,41 @@
+.pill {
+  width: 160px;
+  height: 36px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 12px;
+  cursor: default;
+}
+
+.name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.type {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.reliable { border-color: var(--info); }
+.bestEffort { border-color: var(--warn); }
+
+.added { border-color: var(--diff-added); background: var(--diff-added-bg); }
+.removed { border-color: var(--diff-removed); background: var(--diff-removed-bg); }
